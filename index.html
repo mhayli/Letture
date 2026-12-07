@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#292b33">
 <title>Reading Challenge</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23333640'/%3E%3Crect x='14' y='13' width='36' height='38' rx='4' fill='%23c9b8ed'/%3E%3Cpath d='M20 13h26a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H20V13z' fill='%23ececf2'/%3E%3Crect x='14' y='13' width='7' height='38' rx='2' fill='%23a9d8e8'/%3E%3Cline x1='26' y1='23' x2='43' y2='23' stroke='%23292b33' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='26' y1='31' x2='43' y2='31' stroke='%23292b33' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='26' y1='39' x2='37' y2='39' stroke='%23292b33' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23333640'/%3E%3Crect x='14' y='13' width='36' height='38' rx='4' fill='%23c9b8ed'/%3E%3Cpath d='M20 13h26a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H20V13z' fill='%23ececf2'/%3E%3Crect x='14' y='13' width='7' height='38' rx='2' fill='%23a9d8e8'/%3E%3Cline x1='26' y1='23' x2='43' y2='23' stroke='%23292b33' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='26' y1='31' x2='43' y2='31' stroke='%23292b33' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='26' y1='39' x2='37' y2='39' stroke='%23292b33' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 :root{
   --bg:#292b33; --panel:#333640; --text:#ececf2; --muted:#a9aab7;
@@ -17,7 +19,10 @@ header{display:flex;justify-content:space-between;align-items:center;gap:16px;ma
 
 .brand-title{
   font-size:clamp(26px,3.8vw,34px);font-weight:600;letter-spacing:-1px;margin:0;
-  display:inline-flex;align-items:baseline;gap:8px;flex-wrap:wrap;
+  display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.page-book-icon{
+  width:25px;height:25px;flex-shrink:0;
 }
 .goal-header-input{
   font:inherit;font-size:clamp(24px,3.4vw,30px);font-weight:600;color:var(--lilac);
@@ -222,6 +227,7 @@ button.icon-btn:hover{color:var(--rose);background:rgba(255,255,255,.04)}
 <main>
 <header>
  <h1 class="brand-title">
+  <svg class="page-book-icon" width="24" height="24" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="13" y="12" width="38" height="40" rx="5" fill="var(--lilac)" opacity="0.22"/><path d="M19 13h27a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H19V13z" fill="var(--text)"/><rect x="14" y="13" width="6.5" height="38" rx="2" fill="var(--blue)"/><line x1="26" y1="23" x2="43" y2="23" stroke="var(--bg)" stroke-width="3.2" stroke-linecap="round"/><line x1="26" y1="31" x2="43" y2="31" stroke="var(--bg)" stroke-width="3.2" stroke-linecap="round"/><line x1="26" y1="39" x2="36" y2="39" stroke="var(--bg)" stroke-width="3.2" stroke-linecap="round"/></svg>
   <span>Reading Challenge</span>
   <input id="goal" class="goal-header-input" type="number" min="1" max="500" aria-label="Obiettivo Reading Challenge">
  </h1>
