@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#292b33">
-<title>Reading Companion</title>
+<title>Letture</title>
 <style>
 :root{
   --bg:#292b33; --panel:#333640; --text:#ececf2; --muted:#a9aab7;
@@ -13,10 +13,8 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
 main{max-width:980px;margin:0 auto;padding:38px 24px 64px}
-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px;flex-wrap:wrap}
 h1{font-size:clamp(28px,4vw,36px);font-weight:600;letter-spacing:-1.2px;margin:0}
-.subtitle{color:var(--muted);margin-top:4px;font-size:14px}
-.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.6px;color:var(--blue);font-weight:700}
 
 /* Rimuove le frecce dagli input numerici */
 input[type=number]::-webkit-inner-spin-button,
@@ -38,28 +36,33 @@ input[type=number] { -moz-appearance: textfield; }
 .metric,.section{background:var(--panel);border-radius:16px;padding:18px 20px}
 .metric{display:flex;flex-direction:column;justify-content:space-between;gap:12px}
 .metric-label{color:var(--muted);font-size:12.5px}
-.metric-value{font-size:28px;font-weight:600;letter-spacing:-0.9px;margin-top:2px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+
+.challenge-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.challenge-main{font-size:24px;font-weight:600;letter-spacing:-0.6px;margin-top:4px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
 .goal-inline{
-  font:inherit;font-size:19px;font-weight:500;color:var(--text);
+  font:inherit;font-size:18px;font-weight:500;color:var(--text);
   background:transparent;border:0;border-bottom:1px solid var(--line);
   width:52px;padding:0 2px;text-align:center;outline:none;border-radius:0;
 }
 .goal-inline:focus{border-bottom-color:var(--blue)}
-.progress-track{height:5px;background:#484b56;border-radius:20px;overflow:hidden;margin-top:10px}
+.pace-pill{
+  font-size:12.5px;font-weight:600;color:var(--blue);
+}
+.pace-pill.behind{color:var(--rose)}
+.pace-pill.ahead{color:var(--lilac)}
+
+.bar-row{display:flex;align-items:center;gap:10px;margin-top:10px}
+.progress-track{flex:1;height:5px;background:#484b56;border-radius:20px;overflow:hidden}
 .progress-fill{height:100%;width:0;background:var(--lilac);border-radius:20px;transition:width .2s}
+.bar-label{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 
 .compact-stats{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;
   padding-top:11px;border-top:1px solid var(--line);
   font-size:12px;color:var(--muted);
 }
 .compact-stats span b{color:var(--text);font-weight:550}
-.pace-pill{
-  grid-column:1/-1;display:inline-flex;align-items:center;gap:6px;
-  font-size:12.5px;font-weight:600;color:var(--blue);margin-bottom:1px;
-}
-.pace-pill.behind{color:var(--rose)}
-.pace-pill.ahead{color:var(--lilac)}
+.challenge-subnote{grid-column:1/-1;font-size:11.5px;color:var(--muted);margin-top:2px}
 
 .active-list{display:flex;flex-direction:column;gap:8px;margin-top:4px}
 .active-item{
@@ -70,15 +73,17 @@ input[type=number] { -moz-appearance: textfield; }
 .active-title{font-weight:600;font-size:14px;overflow-wrap:anywhere}
 .active-pct{font-size:13px;font-weight:600;color:var(--blue);white-space:nowrap}
 .active-sub{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:3px;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+.active-state{font-weight:550;color:var(--blue)}
+.active-state.late{color:var(--rose)}
 .mini-bar{height:4px;background:#484b56;border-radius:10px;overflow:hidden;margin-top:7px}
 .mini-fill{height:100%;background:var(--blue);border-radius:10px;transition:width .2s}
+.mini-fill.late{background:var(--rose)}
 
 .section{margin-bottom:16px}
 .section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.head-actions{display:flex;align-items:center;gap:10px}
 h2{font-size:17px;font-weight:600;margin:0}
 
-.field{display:flex;flex-direction:column;gap:4px;min-width:95px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:90px}
 label{font-size:11.5px;color:var(--muted)}
 input{font:inherit;color:var(--text);background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:5px 2px;outline:none;min-width:0}
 input:focus{border-bottom-color:var(--blue)}
@@ -119,10 +124,19 @@ button.reset-date:hover{color:var(--blue)}
 }
 .add-drawer.open{display:grid}
 
-.book-list{display:flex;flex-direction:column;gap:4px;margin-top:12px}
+.table-header{
+  display:grid;
+  grid-template-columns:minmax(175px,1fr) 122px 134px 72px 128px 56px;
+  gap:12px;align-items:center;
+  padding:8px 2px;margin-top:12px;
+  border-bottom:1px solid var(--line);
+  font-size:11.5px;color:var(--muted);font-weight:600;
+}
+
+.book-list{display:flex;flex-direction:column;gap:2px}
 .book{
   display:grid;
-  grid-template-columns:minmax(165px,1fr) 122px 128px 66px 124px 62px;
+  grid-template-columns:minmax(175px,1fr) 122px 134px 72px 128px 56px;
   gap:12px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line);
 }
 .book:last-child{border-bottom:0}
@@ -130,28 +144,28 @@ button.reset-date:hover{color:var(--blue)}
 .book-title{font-weight:550;overflow-wrap:anywhere;cursor:pointer;border-bottom:1px dashed transparent;display:inline-block;transition:color .15s,border-color .15s}
 .book-title:hover{color:var(--blue);border-bottom-color:var(--blue)}
 .book-title-input{width:100%;font-weight:550;padding:2px}
-.book-meta{font-size:11.5px;color:var(--muted);margin-top:1px}
-.book-progress input{width:48px;text-align:center}
+.book-meta{font-size:11.5px;color:var(--muted);margin-top:2px}
+.book-progress input{width:50px;text-align:center}
 
 .fine-head{display:flex;align-items:center;justify-content:space-between;gap:4px}
-.fine-hint{font-size:11px;color:var(--muted);margin-top:2px}
 
 .badge-queued{
   display:inline-block;font-size:11px;color:var(--muted);
-  background:rgba(255,255,255,.05);padding:2px 7px;border-radius:99px;margin-top:3px;
+  background:rgba(255,255,255,.05);padding:2px 7px;border-radius:99px;
 }
 .status{font-size:12px;color:var(--blue);font-weight:500;display:inline-flex;align-items:center;gap:5px}
 .status.late{color:var(--rose)}
 .status.done{color:var(--lilac)}
 .book-actions{display:flex;align-items:center;justify-content:flex-end;gap:2px}
 .queue-move{display:flex;flex-direction:column;line-height:1}
-.empty{color:var(--muted);font-size:13.5px;padding:8px 0}
+.empty{color:var(--muted);font-size:13.5px;padding:10px 0}
 .footer{color:var(--muted);font-size:12px;text-align:center;margin-top:24px}
 
 @media(max-width:840px){
  main{padding:26px 16px 48px}
  .top-grid{grid-template-columns:1fr}
  .sync-grid{grid-template-columns:1fr}
+ .table-header{display:none}
  .book{grid-template-columns:1fr 1fr;gap:8px 10px}
  .book-title-wrap{grid-column:1/-1}
  .book-actions{justify-self:end}
@@ -163,11 +177,7 @@ button.reset-date:hover{color:var(--blue)}
 <body>
 <main>
 <header>
- <div>
-  <div class="eyebrow">Il tuo anno tra le pagine</div>
-  <h1>Reading Companion</h1>
-  <div class="subtitle">Un passo alla volta, un libro alla volta.</div>
- </div>
+ <h1>Letture</h1>
  <div class="sync-bar">
   <span class="sync-pill" id="syncPill"><span class="sync-dot"></span><span id="syncText">Solo locale</span></span>
   <button class="ghost" id="syncNowBtn" title="Aggiorna ora da GitHub" style="display:none">↻</button>
@@ -201,40 +211,40 @@ button.reset-date:hover{color:var(--blue)}
 <section class="top-grid" aria-label="Riepilogo">
  <div class="metric">
   <div>
-   <div class="metric-label">Libri completati</div>
-   <div class="metric-value">
-    <span id="completedCount">0</span>
-    <span style="font-size:17px;color:var(--muted);font-weight:400">/</span>
-    <input id="goal" class="goal-inline" type="number" min="1" max="500" aria-label="Obiettivo libri annuale">
+   <div class="metric-label">Reading Challenge</div>
+   <div class="challenge-top">
+    <div class="challenge-main">
+     <span id="completedLabel">0 libri completati</span>
+     <span style="font-size:15px;color:var(--muted);font-weight:400">(obiettivo <input id="goal" class="goal-inline" type="number" min="1" max="500" aria-label="Obiettivo libri annuale">)</span>
+    </div>
+    <div class="pace-pill" id="paceStatus">In linea con la lettura</div>
    </div>
-   <div class="progress-track"><div class="progress-fill" id="annualBar"></div></div>
+   <div class="bar-row">
+    <div class="progress-track"><div class="progress-fill" id="annualBar"></div></div>
+    <span class="bar-label" id="challengeRatio">0/26 (0%)</span>
+   </div>
   </div>
   <div class="compact-stats">
-   <div class="pace-pill" id="paceStatus">In linea con la lettura</div>
    <span>Giorni per libro <b id="daysPerBook">14,04</b></span>
-   <span>Ritmo necessario <b id="needed">2,2 libri/mese</b></span>
    <span>% al giorno <b id="dailyRate">7,12%</b></span>
+   <div class="challenge-subnote" id="challengeWindowNote">Obiettivo: 26 libri in 365 giorni (~14 gg/libro se senza scadenza fissa).</div>
   </div>
  </div>
 
  <div class="metric">
   <div>
-   <div class="metric-label">In lettura ora</div>
+   <div class="metric-label">In lettura</div>
    <div class="active-list" id="activeBookList">
     <div class="empty">Nessun libro in lettura.</div>
    </div>
   </div>
-  <div class="book-meta" id="activeBookNote">Aggiungi o avvia un libro per vedere l'obiettivo di oggi.</div>
  </div>
 </section>
 
 <section class="section">
  <div class="section-head">
   <h2>La lista di lettura</h2>
-  <div class="head-actions">
-   <button class="ghost" id="sortQueueBtn" title="Ordina i libri non ancora iniziati">Ordina coda</button>
-   <button class="primary" id="toggleAdd">+ Aggiungi libro</button>
-  </div>
+  <button class="primary" id="toggleAdd">+ Aggiungi libro</button>
  </div>
 
  <div class="add-drawer" id="addDrawer">
@@ -242,6 +252,15 @@ button.reset-date:hover{color:var(--blue)}
   <div class="field"><label for="newStart">Inizio</label><input id="newStart" type="date"></div>
   <div class="field"><label for="newEnd">Fine (opzionale)</label><input id="newEnd" type="date"></div>
   <button class="primary" id="addBook">Salva</button>
+ </div>
+
+ <div class="table-header" id="tableHeader" style="display:none">
+  <div>Titolo libro</div>
+  <div>Inizio</div>
+  <div>Fine</div>
+  <div>% lettura</div>
+  <div>Stato</div>
+  <div></div>
  </div>
 
  <div class="book-list" id="books">
@@ -332,7 +351,7 @@ async function pushToGist(){
  setSyncStatus('busy', 'Salvo su GitHub...');
  try {
   const payload = {
-   description: 'Reading Companion - Dati lettura',
+   description: 'Letture - Dati Reading Challenge',
    files: {
     [GIST_FILENAME]: {
      content: JSON.stringify(state, null, 2)
@@ -447,14 +466,19 @@ function render(){
  const remainingGoalBooks = Math.max(0, goal - completed);
  const windowDaysPerBook = daysRemainingYear / Math.max(1, remainingGoalBooks);
 
- $('completedCount').textContent = completed;
- $('annualBar').style.width = Math.min(100, (completed / goal) * 100) + '%';
- $('daysPerBook').textContent = fmt2(perBookAnnual);
+ $('completedLabel').textContent = `${completed} ${completed === 1 ? 'libro completato' : 'libri completati'}`;
+ const pctChallenge = Math.min(100, Math.round((completed / goal) * 100));
+ $('annualBar').style.width = pctChallenge + '%';
+ $('challengeRatio').textContent = `${completed}/${goal} (${pctChallenge}%)`;
 
- const monthsLeft = Math.max(1, (12 - new Date().getMonth()));
- $('needed').textContent = `${fmt(remainingGoalBooks / monthsLeft)} libri/mese`;
+ $('daysPerBook').textContent = fmt2(perBookAnnual);
  $('dailyRate').textContent = fmt2(100 / perBookAnnual) + '%';
 
+ $('challengeWindowNote').textContent = remainingGoalBooks > 0
+  ? `Obiettivo: ${remainingGoalBooks} ${remainingGoalBooks === 1 ? 'libro' : 'libri'} in ${daysRemainingYear} giorni (~${fmt(windowDaysPerBook)} gg/libro se senza scadenza fissa).`
+  : `Obiettivo annuale raggiunto.`;
+
+ // Stato ritmo annuale
  const expectedByNow = (daysElapsedYear / totalDays) * goal;
  const diffBooks = completed - expectedByNow;
  const roundedDiff = Math.round(Math.abs(diffBooks));
@@ -463,7 +487,7 @@ function render(){
 
  if (completed >= goal) {
   paceEl.classList.add('ahead');
-  paceEl.textContent = 'Obiettivo annuale raggiunto';
+  paceEl.textContent = 'Obiettivo raggiunto';
  } else if (diffBooks <= -0.6) {
   paceEl.classList.add('behind');
   const n = Math.max(1, roundedDiff);
@@ -473,26 +497,24 @@ function render(){
   const n = Math.max(1, roundedDiff);
   paceEl.textContent = `${n} ${n === 1 ? 'libro' : 'libri'} avanti`;
  } else {
-  paceEl.textContent = 'In linea con la lettura';
+  paceEl.textContent = 'In linea';
  }
 
+ // Card "In lettura"
  const readingBooks = state.books.filter(b => b.started && !b.done);
  const activeHost = $('activeBookList');
- const activeNote = $('activeBookNote');
  activeHost.innerHTML = '';
 
  if (!readingBooks.length) {
-  activeHost.innerHTML = `<div class="empty">${state.books.length ? 'Nessun libro avviato al momento. Premi "Inizia" nella lista.' : 'Aggiungi un libro per iniziare.'}</div>`;
-  activeNote.textContent = remainingGoalBooks > 0
-   ? `Obiettivo: ${remainingGoalBooks} libri in ${daysRemainingYear} giorni (~${fmt(windowDaysPerBook)} gg/libro se senza scadenza fissa).`
-   : `Obiettivo annuale completato!`;
+  activeHost.innerHTML = `<div class="empty">${state.books.length ? 'Nessun libro in lettura. Premi "Inizia" nella lista.' : 'Aggiungi un libro per iniziare.'}</div>`;
  } else {
   readingBooks.forEach(b => {
    const timing = getBookTiming(b, today, windowDaysPerBook);
    const currentPct = Number(b.progress || 0);
+   const isBehind = currentPct < timing.targetToday - 5;
    const dueShort = formatShortDate(timing.effectiveEndISO);
    const labelDue = timing.isCustomEnd
-    ? `Scadenza fissa ${dueShort} · ${fmt(timing.spanDays)} gg totali`
+    ? `Fine ${dueShort} · ${fmt(timing.spanDays)} gg`
     : `Entro il ${dueShort} · ~${fmt(timing.spanDays)} gg`;
 
    const item = document.createElement('div');
@@ -504,52 +526,70 @@ function render(){
     </div>
     <div class="active-sub">
      <span>${labelDue}</span>
-     <span>${currentPct >= timing.targetToday - 5 ? 'In linea' : 'Da recuperare'}</span>
+     <span class="active-state ${isBehind ? 'late' : ''}">${isBehind ? 'Da recuperare' : 'In linea'}</span>
     </div>
-    <div class="mini-bar"><div class="mini-fill" style="width:${Math.min(100, currentPct)}%"></div></div>
+    <div class="mini-bar"><div class="mini-fill ${isBehind ? 'late' : ''}" style="width:${Math.min(100, currentPct)}%"></div></div>
    `;
    item.querySelector('.active-title').textContent = b.title;
    activeHost.appendChild(item);
   });
-
-  activeNote.textContent = remainingGoalBooks > 0
-   ? `Obiettivo: ${remainingGoalBooks} libri in ${daysRemainingYear} giorni (~${fmt(windowDaysPerBook)} gg/libro se senza scadenza fissa).`
-   : `Obiettivo annuale già raggiunto.`;
  }
 
+ // Lista ordinata per data di fine lettura: prima in lettura, poi non avviati, poi completati
  const host = $('books');
+ const headerEl = $('tableHeader');
  host.innerHTML = '';
  if (!state.books.length) {
+  headerEl.style.display = 'none';
   host.innerHTML = '<div class="empty">La tua lista è ancora vuota. Aggiungi il primo libro.</div>';
   return;
  }
+ headerEl.style.display = 'grid';
 
- const indexed = state.books.map((b, idx) => ({b, idx}));
- const activeItems = indexed.filter(x => x.b.started && !x.b.done);
- const queuedItems = indexed.filter(x => !x.b.started && !x.b.done);
- const doneItems = indexed.filter(x => x.b.done);
+ const indexed = state.books.map((b, idx) => ({
+  b,
+  idx,
+  timing: getBookTiming(b, today, windowDaysPerBook)
+ }));
+
+ const sortByEndDate = (a, b) => {
+  const ea = a.timing.effectiveEndISO || '9999-12-31';
+  const eb = b.timing.effectiveEndISO || '9999-12-31';
+  if (ea !== eb) return ea.localeCompare(eb);
+  const sa = a.b.start || '9999-12-31';
+  const sb = b.b.start || '9999-12-31';
+  if (sa !== sb) return sa.localeCompare(sb);
+  return a.b.title.localeCompare(b.b.title, 'it');
+ };
+
+ const activeItems = indexed.filter(x => x.b.started && !x.b.done).sort(sortByEndDate);
+ const queuedItems = indexed.filter(x => !x.b.started && !x.b.done).sort(sortByEndDate);
+ const doneItems = indexed.filter(x => x.b.done).sort((a, b) => {
+  const ea = a.b.end || '0000-00-00';
+  const eb = b.b.end || '0000-00-00';
+  if (ea !== eb) return eb.localeCompare(ea);
+  return a.b.title.localeCompare(b.b.title, 'it');
+ });
+
  const ordered = [...activeItems, ...queuedItems, ...doneItems];
 
- ordered.forEach(({b, idx}) => {
+ ordered.forEach(({b, idx, timing}) => {
   const isQueued = !b.started && !b.done;
-  const timing = getBookTiming(b, today, windowDaysPerBook);
   const gap = Number(b.progress || 0) - timing.targetToday;
   const dueShort = formatShortDate(timing.effectiveEndISO);
 
   const row = document.createElement('div');
   row.className = `book ${isQueued ? 'queued' : ''}`;
 
-  const metaText = b.done
-   ? (b.end ? `Finito il ${formatShortDate(b.end)}` : 'Completato · data fine non inserita')
-   : isQueued
-     ? 'In coda · non ancora avviato'
-     : timing.isCustomEnd
-       ? `Scadenza fissa (${fmt(timing.spanDays)} gg totali)`
-       : `~${fmt(timing.spanDays)} gg (entro il ${dueShort})`;
+  const metaText = isQueued
+   ? 'In coda'
+   : timing.isCustomEnd
+     ? `Scadenza fissa (${fmt(timing.spanDays)} gg)`
+     : b.done ? '' : `~${fmt(timing.spanDays)} gg (entro il ${dueShort})`;
 
   const progressCell = isQueued
    ? `<div><button class="start-btn" data-action="start">Inizia</button></div>`
-   : `<div class="book-progress"><div class="field"><label>Letto %</label><input type="number" min="0" max="100" step="1" aria-label="Percentuale letta"></div></div>`;
+   : `<div class="book-progress"><input type="number" min="0" max="100" step="1" aria-label="% lettura"></div>`;
 
   const statusCell = b.done
    ? `<div class="status done" title="Completato">${checkIcon}</div>`
@@ -564,23 +604,17 @@ function render(){
       </div>`
    : '';
 
-  const fineHintText = b.done
-   ? (b.end ? 'Data effettiva' : 'Opzionale')
-   : (b.end ? 'Fissa' : `Auto (~${fmt(timing.spanDays)} gg)`);
-
   row.innerHTML = `
    <div class="book-title-wrap">
     <div class="book-title" title="Clicca per modificare il titolo"></div>
-    <div class="book-meta">${metaText}</div>
+    ${metaText ? `<div class="book-meta">${metaText}</div>` : ''}
    </div>
-   <div class="field"><label>Inizio</label><input type="date" data-field="start" aria-label="Data di inizio"></div>
+   <div class="field"><input type="date" data-field="start" aria-label="Inizio"></div>
    <div class="field">
     <div class="fine-head">
-     <label>Fine</label>
-     ${b.end ? `<button class="reset-date" data-action="clear-end" title="Torna al calcolo automatico">auto</button>` : ''}
+     <input type="date" data-field="end" aria-label="Fine">
+     ${b.end && !b.done ? `<button class="reset-date" data-action="clear-end" title="Torna al calcolo automatico">auto</button>` : ''}
     </div>
-    <input type="date" data-field="end" aria-label="Data di fine">
-    <div class="fine-hint">${fineHintText}</div>
    </div>
    ${progressCell}
    <div>${statusCell}</div>
@@ -699,20 +733,6 @@ function render(){
 
 $('goal').addEventListener('change', e => {
  state.goal = Math.max(1, Math.min(500, Number(e.target.value) || 1));
- save();
-});
-
-$('sortQueueBtn').addEventListener('click', () => {
- const queued = state.books.filter(b => !b.started && !b.done).sort((a, b) => {
-  const da = a.start || '9999-12-31';
-  const db = b.start || '9999-12-31';
-  if (da !== db) return da.localeCompare(db);
-  return a.title.localeCompare(b.title, 'it');
- });
- const others = state.books.filter(b => b.started || b.done);
- const active = others.filter(b => !b.done);
- const done = others.filter(b => b.done);
- state.books = [...active, ...queued, ...done];
  save();
 });
 
