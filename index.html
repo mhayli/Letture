@@ -634,8 +634,8 @@ function render(){
     : `Entro il ${dueShort} · ~${fmt(timing.spanDays)} gg`;
 
    const secPerPage = Math.max(1, Number(b.secPerPage) || 19);
-   const dailyPct = 100 / Math.max(1, timing.spanDays);
-   const todayMins = (dailyPct * PAGES_PER_PCT * secPerPage) / 60;
+   const todayNeededPct = Math.max(0, timing.targetToday - currentPct);
+   const todayMins = (todayNeededPct * PAGES_PER_PCT * secPerPage) / 60;
    const remainingPct = Math.max(0, 100 - currentPct);
    const remainingMins = (remainingPct * PAGES_PER_PCT * secPerPage) / 60;
 
@@ -712,7 +712,7 @@ function render(){
 
   const progressCell = isQueued
    ? `<div><button class="start-btn" data-action="start">Inizia</button></div>`
-   : `<div class="book-progress"><input type="number" min="0" max="100" step="1" aria-label="% lettura"></div>`;
+   : `<div class="book-progress"><input type="number" min="0" max="100" step="0.1" aria-label="% lettura"></div>`;
 
   const statusCell = b.done
    ? `<div class="status done" title="Completato">${checkIcon}</div>`
