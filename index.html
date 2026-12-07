@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#292b33">
+<title>Reading Companion</title>
+<style>
+:root{
+  --bg:#292b33; --panel:#333640; --text:#ececf2; --muted:#a9aab7;
+  --lilac:#c9b8ed; --blue:#a9d8e8; --line:#454853; --rose:#e0b2bd;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:980px;margin:0 auto;padding:38px 24px 64px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+h1{font-size:clamp(28px,4vw,36px);font-weight:600;letter-spacing:-1.2px;margin:0}
+.subtitle{color:var(--muted);margin-top:4px;font-size:14px}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.6px;color:var(--blue);font-weight:700}
+
+/* Rimuove le frecce dagli input numerici */
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input[type=number] { -moz-appearance: textfield; }
+
+.sync-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sync-pill{
+  font-size:12px;color:var(--muted);background:var(--panel);
+  padding:6px 11px;border-radius:99px;display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--line);
+}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.sync-pill.ok .sync-dot{background:var(--blue)}
+.sync-pill.err .sync-dot{background:var(--rose)}
+.sync-pill.busy .sync-dot{background:var(--lilac)}
+
+.top-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:14px;margin-bottom:18px}
+.metric,.section{background:var(--panel);border-radius:16px;padding:18px 20px}
+.metric{display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.metric-label{color:var(--muted);font-size:12.5px}
+.metric-value{font-size:28px;font-weight:600;letter-spacing:-0.9px;margin-top:2px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.goal-inline{
+  font:inherit;font-size:19px;font-weight:500;color:var(--text);
+  background:transparent;border:0;border-bottom:1px solid var(--line);
+  width:52px;padding:0 2px;text-align:center;outline:none;border-radius:0;
+}
+.goal-inline:focus{border-bottom-color:var(--blue)}
+.progress-track{height:5px;background:#484b56;border-radius:20px;overflow:hidden;margin-top:10px}
+.progress-fill{height:100%;width:0;background:var(--lilac);border-radius:20px;transition:width .2s}
+
+.compact-stats{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px;
+  padding-top:11px;border-top:1px solid var(--line);
+  font-size:12px;color:var(--muted);
+}
+.compact-stats span b{color:var(--text);font-weight:550}
+.pace-pill{
+  grid-column:1/-1;display:inline-flex;align-items:center;gap:6px;
+  font-size:12.5px;font-weight:600;color:var(--blue);margin-bottom:1px;
+}
+.pace-pill.behind{color:var(--rose)}
+.pace-pill.ahead{color:var(--lilac)}
+
+.active-list{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.active-item{
+  padding:9px 11px;border-radius:11px;background:rgba(255,255,255,.025);
+  border:1px solid rgba(255,255,255,.04);
+}
+.active-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.active-title{font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.active-pct{font-size:13px;font-weight:600;color:var(--blue);white-space:nowrap}
+.active-sub{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:3px;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+.mini-bar{height:4px;background:#484b56;border-radius:10px;overflow:hidden;margin-top:7px}
+.mini-fill{height:100%;background:var(--blue);border-radius:10px;transition:width .2s}
+
+.section{margin-bottom:16px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.head-actions{display:flex;align-items:center;gap:10px}
+h2{font-size:17px;font-weight:600;margin:0}
+
+.field{display:flex;flex-direction:column;gap:4px;min-width:95px}
+label{font-size:11.5px;color:var(--muted)}
+input{font:inherit;color:var(--text);background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:5px 2px;outline:none;min-width:0}
+input:focus{border-bottom-color:var(--blue)}
+input[type=date]{color-scheme:dark;font-size:13px}
+
+button{border:0;background:transparent;color:var(--lilac);font:inherit;font-weight:600;padding:6px 0;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+button:hover{color:var(--blue)}
+button.primary{background:var(--lilac);color:#292b33;padding:7px 13px;border-radius:9px;font-size:13.5px}
+button.primary:hover{background:var(--blue)}
+button.ghost{color:var(--muted);font-size:12.5px;padding:5px 8px;border-radius:7px}
+button.ghost:hover{color:var(--text);background:rgba(255,255,255,.04)}
+button.start-btn{
+  background:rgba(169,216,232,.14);color:var(--blue);
+  font-size:12px;font-weight:600;padding:4px 9px;border-radius:7px;
+}
+button.start-btn:hover{background:rgba(169,216,232,.25);color:#fff}
+button.move-btn{color:var(--muted);padding:3px 4px;border-radius:6px;font-size:11px;line-height:1}
+button.move-btn:hover{color:var(--text);background:rgba(255,255,255,.05)}
+button.icon-btn{color:var(--muted);padding:5px;border-radius:7px;justify-content:center}
+button.icon-btn:hover{color:var(--rose);background:rgba(255,255,255,.04)}
+button.reset-date{color:var(--muted);font-size:11px;padding:0;font-weight:400}
+button.reset-date:hover{color:var(--blue)}
+
+.sync-panel{
+  display:none;background:var(--panel);border-radius:16px;padding:18px 20px;
+  margin-bottom:18px;border:1px solid var(--line);
+}
+.sync-panel.open{display:block}
+.sync-grid{display:grid;grid-template-columns:1fr 1fr auto;gap:14px;align-items:end;margin-top:12px}
+.sync-help{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5}
+.sync-help code{background:rgba(255,255,255,.06);padding:1px 5px;border-radius:5px;color:var(--text)}
+
+.add-drawer{
+  display:none;
+  grid-template-columns:minmax(160px,1fr) 135px 135px auto;
+  gap:14px;align-items:end;
+  margin-top:14px;padding-top:14px;border-top:1px solid var(--line);
+}
+.add-drawer.open{display:grid}
+
+.book-list{display:flex;flex-direction:column;gap:4px;margin-top:12px}
+.book{
+  display:grid;
+  grid-template-columns:minmax(165px,1fr) 122px 128px 66px 124px 62px;
+  gap:12px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line);
+}
+.book:last-child{border-bottom:0}
+.book.queued{opacity:.8}
+.book-title{font-weight:550;overflow-wrap:anywhere;cursor:pointer;border-bottom:1px dashed transparent;display:inline-block;transition:color .15s,border-color .15s}
+.book-title:hover{color:var(--blue);border-bottom-color:var(--blue)}
+.book-title-input{width:100%;font-weight:550;padding:2px}
+.book-meta{font-size:11.5px;color:var(--muted);margin-top:1px}
+.book-progress input{width:48px;text-align:center}
+
+.fine-head{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.fine-hint{font-size:11px;color:var(--muted);margin-top:2px}
+
+.badge-queued{
+  display:inline-block;font-size:11px;color:var(--muted);
+  background:rgba(255,255,255,.05);padding:2px 7px;border-radius:99px;margin-top:3px;
+}
+.status{font-size:12px;color:var(--blue);font-weight:500;display:inline-flex;align-items:center;gap:5px}
+.status.late{color:var(--rose)}
+.status.done{color:var(--lilac)}
+.book-actions{display:flex;align-items:center;justify-content:flex-end;gap:2px}
+.queue-move{display:flex;flex-direction:column;line-height:1}
+.empty{color:var(--muted);font-size:13.5px;padding:8px 0}
+.footer{color:var(--muted);font-size:12px;text-align:center;margin-top:24px}
+
+@media(max-width:840px){
+ main{padding:26px 16px 48px}
+ .top-grid{grid-template-columns:1fr}
+ .sync-grid{grid-template-columns:1fr}
+ .book{grid-template-columns:1fr 1fr;gap:8px 10px}
+ .book-title-wrap{grid-column:1/-1}
+ .book-actions{justify-self:end}
+ .add-drawer.open{grid-template-columns:1fr 1fr}
+ .add-drawer .primary{grid-column:1/-1;justify-self:start}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div>
+  <div class="eyebrow">Il tuo anno tra le pagine</div>
+  <h1>Reading Companion</h1>
+  <div class="subtitle">Un passo alla volta, un libro alla volta.</div>
+ </div>
+ <div class="sync-bar">
+  <span class="sync-pill" id="syncPill"><span class="sync-dot"></span><span id="syncText">Solo locale</span></span>
+  <button class="ghost" id="syncNowBtn" title="Aggiorna ora da GitHub" style="display:none">↻</button>
+  <button class="ghost" id="toggleSyncBtn">Sync GitHub</button>
+ </div>
+</header>
+
+<section class="sync-panel" id="syncPanel" aria-label="Sincronizzazione GitHub Gist">
+ <div class="section-head">
+  <h2>Sincronizzazione tra PC e telefono (GitHub Gist)</h2>
+  <button class="ghost" id="closeSyncBtn">Chiudi</button>
+ </div>
+ <div class="sync-grid">
+  <div class="field">
+   <label for="ghToken">GitHub Personal Access Token (permesso: <code>gist</code>)</label>
+   <input id="ghToken" type="password" placeholder="ghp_... oppure github_pat_..." autocomplete="off">
+  </div>
+  <div class="field">
+   <label for="ghGistId">Gist ID (lascia vuoto la prima volta)</label>
+   <input id="ghGistId" type="text" placeholder="Verrà creato in automatico">
+  </div>
+  <button class="primary" id="saveSyncCfg">Collega</button>
+ </div>
+ <div class="sync-help">
+  1. Su GitHub vai su <b>Settings → Developer settings → Personal access tokens → Tokens (classic)</b> e crea un token selezionando solo la casella <b>gist</b>.<br>
+  2. Incolla il token qui sopra e premi <b>Collega</b>: verrà creato un Gist segreto privato con i tuoi libri.<br>
+  3. Sul telefono apri la stessa pagina GitHub Pages, incolla lo stesso <b>Token</b> e il <b>Gist ID</b> generato, e i dati resteranno sincronizzati.
+ </div>
+</section>
+
+<section class="top-grid" aria-label="Riepilogo">
+ <div class="metric">
+  <div>
+   <div class="metric-label">Libri completati</div>
+   <div class="metric-value">
+    <span id="completedCount">0</span>
+    <span style="font-size:17px;color:var(--muted);font-weight:400">/</span>
+    <input id="goal" class="goal-inline" type="number" min="1" max="500" aria-label="Obiettivo libri annuale">
+   </div>
+   <div class="progress-track"><div class="progress-fill" id="annualBar"></div></div>
+  </div>
+  <div class="compact-stats">
+   <div class="pace-pill" id="paceStatus">In linea con la lettura</div>
+   <span>Giorni per libro <b id="daysPerBook">14,04</b></span>
+   <span>Ritmo necessario <b id="needed">2,2 libri/mese</b></span>
+   <span>% al giorno <b id="dailyRate">7,12%</b></span>
+  </div>
+ </div>
+
+ <div class="metric">
+  <div>
+   <div class="metric-label">In lettura ora</div>
+   <div class="active-list" id="activeBookList">
+    <div class="empty">Nessun libro in lettura.</div>
+   </div>
+  </div>
+  <div class="book-meta" id="activeBookNote">Aggiungi o avvia un libro per vedere l'obiettivo di oggi.</div>
+ </div>
+</section>
+
+<section class="section">
+ <div class="section-head">
+  <h2>La lista di lettura</h2>
+  <div class="head-actions">
+   <button class="ghost" id="sortQueueBtn" title="Ordina i libri non ancora iniziati">Ordina coda</button>
+   <button class="primary" id="toggleAdd">+ Aggiungi libro</button>
+  </div>
+ </div>
+
+ <div class="add-drawer" id="addDrawer">
+  <div class="field"><label for="newTitle">Titolo del libro</label><input id="newTitle" type="text" placeholder="Cosa leggerai?"></div>
+  <div class="field"><label for="newStart">Inizio</label><input id="newStart" type="date"></div>
+  <div class="field"><label for="newEnd">Fine (opzionale)</label><input id="newEnd" type="date"></div>
+  <button class="primary" id="addBook">Salva</button>
+ </div>
+
+ <div class="book-list" id="books">
+  <div class="empty">La tua lista è ancora vuota. Aggiungi il primo libro.</div>
+ </div>
+</section>
+
+<div class="footer" id="footerNote">I dati restano salvati in questo browser (o sincronizzati su GitHub Gist se collegato).</div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const todayISO = () => { const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+const fmt = n => Number(n).toLocaleString('it-IT',{maximumFractionDigits:1});
+const fmt2 = n => Number(n).toLocaleString('it-IT',{maximumFractionDigits:2});
+const currentYear = () => new Date().getFullYear();
+const defaultState = () => ({goal:26,books:[],updatedAt:0});
+
+const STORAGE_KEY = 'reading-companion-v1';
+const SYNC_KEY = 'reading-companion-gh-sync';
+const GIST_FILENAME = 'reading-companion-data.json';
+
+let state;
+try {
+ const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+ state = raw && typeof raw === 'object'
+  ? {goal: raw.goal || 26, books: Array.isArray(raw.books) ? raw.books : [], updatedAt: raw.updatedAt || 0}
+  : defaultState();
+} catch {
+ state = defaultState();
+}
+
+let syncCfg;
+try {
+ syncCfg = JSON.parse(localStorage.getItem(SYNC_KEY)) || {token:'', gistId:''};
+} catch {
+ syncCfg = {token:'', gistId:''};
+}
+
+let pushTimer = null;
+
+function setSyncStatus(mode, text){
+ const pill = $('syncPill');
+ pill.className = 'sync-pill' + (mode ? ' ' + mode : '');
+ $('syncText').textContent = text;
+ $('syncNowBtn').style.display = (syncCfg.token && syncCfg.gistId) ? 'inline-flex' : 'none';
+}
+
+async function pullFromGist(quiet = false){
+ if (!syncCfg.token || !syncCfg.gistId) return;
+ if (!quiet) setSyncStatus('busy', 'Sincronizzo...');
+ try {
+  const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(syncCfg.gistId)}`, {
+   headers: {
+    'Authorization': `Bearer ${syncCfg.token}`,
+    'Accept': 'application/vnd.github+json'
+   }
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  const file = data.files && data.files[GIST_FILENAME];
+  if (file && file.content) {
+   const remote = JSON.parse(file.content);
+   if (remote && Array.isArray(remote.books)) {
+    const remoteTs = Number(remote.updatedAt || 0);
+    const localTs = Number(state.updatedAt || 0);
+    if (remoteTs > localTs || (!state.books.length && remote.books.length)) {
+     state = {
+      goal: remote.goal || 26,
+      books: remote.books,
+      updatedAt: remoteTs || Date.now()
+     };
+     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+     render();
+    } else if (localTs > remoteTs) {
+     await pushToGist();
+    }
+   }
+  }
+  setSyncStatus('ok', 'Sincronizzato');
+ } catch (err) {
+  setSyncStatus('err', 'Errore sync');
+ }
+}
+
+async function pushToGist(){
+ if (!syncCfg.token) return;
+ setSyncStatus('busy', 'Salvo su GitHub...');
+ try {
+  const payload = {
+   description: 'Reading Companion - Dati lettura',
+   files: {
+    [GIST_FILENAME]: {
+     content: JSON.stringify(state, null, 2)
+    }
+   }
+  };
+  let url = 'https://api.github.com/gists';
+  let method = 'POST';
+  if (syncCfg.gistId) {
+   url = `https://api.github.com/gists/${encodeURIComponent(syncCfg.gistId)}`;
+   method = 'PATCH';
+  } else {
+   payload.public = false;
+  }
+  const res = await fetch(url, {
+   method,
+   headers: {
+    'Authorization': `Bearer ${syncCfg.token}`,
+    'Accept': 'application/vnd.github+json',
+    'Content-Type': 'application/json'
+   },
+   body: JSON.stringify(payload)
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  if (!syncCfg.gistId && data.id) {
+   syncCfg.gistId = data.id;
+   localStorage.setItem(SYNC_KEY, JSON.stringify(syncCfg));
+   $('ghGistId').value = data.id;
+  }
+  setSyncStatus('ok', 'Sincronizzato');
+ } catch (err) {
+  setSyncStatus('err', 'Errore sync');
+ }
+}
+
+function schedulePush(){
+ if (!syncCfg.token) return;
+ clearTimeout(pushTimer);
+ pushTimer = setTimeout(() => { pushToGist(); }, 600);
+}
+
+function save(){
+ state.updatedAt = Date.now();
+ localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+ render();
+ schedulePush();
+}
+
+function daysInYear(y){ return (new Date(y,1,29).getMonth()===1) ? 366 : 365; }
+function dateDiff(a,b){ return Math.floor((new Date(b+'T12:00:00') - new Date(a+'T12:00:00')) / 86400000); }
+
+function addDaysISO(startStr, daysFloat){
+ const d = new Date((startStr || todayISO()) + 'T12:00:00');
+ const daysToAdd = Math.max(0, Math.ceil(daysFloat) - 1);
+ d.setDate(d.getDate() + daysToAdd);
+ return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0,10);
+}
+
+function formatShortDate(isoStr){
+ if (!isoStr) return '';
+ const d = new Date(isoStr + 'T12:00:00');
+ return d.toLocaleDateString('it-IT', {day:'2-digit', month:'2-digit'});
+}
+
+const trashIcon = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`;
+const checkIcon = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="Completato"><polyline points="20 6 9 17 4 12"/></svg>`;
+
+function getBookTiming(b, today, defaultWindowDays){
+ const startRef = b.start || today;
+ if (b.end) {
+  const totalSpan = Math.max(1, dateDiff(startRef, b.end) + 1);
+  const elapsed = Math.max(0, dateDiff(startRef, today));
+  const targetToday = b.done ? 100 : Math.min(100, ((elapsed + 1) / totalSpan) * 100);
+  const daysLeft = dateDiff(today, b.end);
+  return {
+   effectiveEndISO: b.end,
+   isCustomEnd: true,
+   spanDays: totalSpan,
+   targetToday,
+   daysLeft
+  };
+ }
+ const autoEndISO = addDaysISO(startRef, defaultWindowDays);
+ const elapsed = Math.max(0, dateDiff(startRef, today));
+ const targetToday = b.done ? 100 : Math.min(100, ((elapsed + 1) / Math.max(1, defaultWindowDays)) * 100);
+ const daysLeft = dateDiff(today, autoEndISO);
+ return {
+  effectiveEndISO: autoEndISO,
+  isCustomEnd: false,
+  spanDays: defaultWindowDays,
+  targetToday,
+  daysLeft
+ };
+}
+
+function render(){
+ const yr = currentYear();
+ const goal = Math.max(1, Number(state.goal) || 26);
+ $('goal').value = goal;
+
+ const totalDays = daysInYear(yr);
+ const yearStart = `${yr}-01-01`;
+ const yearEnd = `${yr}-12-31`;
+ const today = todayISO();
+
+ const daysElapsedYear = Math.min(totalDays, Math.max(1, dateDiff(yearStart, today) + 1));
+ const daysRemainingYear = Math.max(1, dateDiff(today, yearEnd) + 1);
+
+ const perBookAnnual = totalDays / goal;
+ const completed = state.books.filter(b => b.done).length;
+ const remainingGoalBooks = Math.max(0, goal - completed);
+ const windowDaysPerBook = daysRemainingYear / Math.max(1, remainingGoalBooks);
+
+ $('completedCount').textContent = completed;
+ $('annualBar').style.width = Math.min(100, (completed / goal) * 100) + '%';
+ $('daysPerBook').textContent = fmt2(perBookAnnual);
+
+ const monthsLeft = Math.max(1, (12 - new Date().getMonth()));
+ $('needed').textContent = `${fmt(remainingGoalBooks / monthsLeft)} libri/mese`;
+ $('dailyRate').textContent = fmt2(100 / perBookAnnual) + '%';
+
+ const expectedByNow = (daysElapsedYear / totalDays) * goal;
+ const diffBooks = completed - expectedByNow;
+ const roundedDiff = Math.round(Math.abs(diffBooks));
+ const paceEl = $('paceStatus');
+ paceEl.className = 'pace-pill';
+
+ if (completed >= goal) {
+  paceEl.classList.add('ahead');
+  paceEl.textContent = 'Obiettivo annuale raggiunto';
+ } else if (diffBooks <= -0.6) {
+  paceEl.classList.add('behind');
+  const n = Math.max(1, roundedDiff);
+  paceEl.textContent = `${n} ${n === 1 ? 'libro' : 'libri'} in ritardo`;
+ } else if (diffBooks >= 0.6) {
+  paceEl.classList.add('ahead');
+  const n = Math.max(1, roundedDiff);
+  paceEl.textContent = `${n} ${n === 1 ? 'libro' : 'libri'} avanti`;
+ } else {
+  paceEl.textContent = 'In linea con la lettura';
+ }
+
+ const readingBooks = state.books.filter(b => b.started && !b.done);
+ const activeHost = $('activeBookList');
+ const activeNote = $('activeBookNote');
+ activeHost.innerHTML = '';
+
+ if (!readingBooks.length) {
+  activeHost.innerHTML = `<div class="empty">${state.books.length ? 'Nessun libro avviato al momento. Premi "Inizia" nella lista.' : 'Aggiungi un libro per iniziare.'}</div>`;
+  activeNote.textContent = remainingGoalBooks > 0
+   ? `Obiettivo: ${remainingGoalBooks} libri in ${daysRemainingYear} giorni (~${fmt(windowDaysPerBook)} gg/libro se senza scadenza fissa).`
+   : `Obiettivo annuale completato!`;
+ } else {
+  readingBooks.forEach(b => {
+   const timing = getBookTiming(b, today, windowDaysPerBook);
+   const currentPct = Number(b.progress || 0);
+   const dueShort = formatShortDate(timing.effectiveEndISO);
+   const labelDue = timing.isCustomEnd
+    ? `Scadenza fissa ${dueShort} · ${fmt(timing.spanDays)} gg totali`
+    : `Entro il ${dueShort} · ~${fmt(timing.spanDays)} gg`;
+
+   const item = document.createElement('div');
+   item.className = 'active-item';
+   item.innerHTML = `
+    <div class="active-top">
+     <div class="active-title"></div>
+     <div class="active-pct">Oggi ${fmt(timing.targetToday)}% <span style="color:var(--muted);font-weight:400">· sei a ${fmt(currentPct)}%</span></div>
+    </div>
+    <div class="active-sub">
+     <span>${labelDue}</span>
+     <span>${currentPct >= timing.targetToday - 5 ? 'In linea' : 'Da recuperare'}</span>
+    </div>
+    <div class="mini-bar"><div class="mini-fill" style="width:${Math.min(100, currentPct)}%"></div></div>
+   `;
+   item.querySelector('.active-title').textContent = b.title;
+   activeHost.appendChild(item);
+  });
+
+  activeNote.textContent = remainingGoalBooks > 0
+   ? `Obiettivo: ${remainingGoalBooks} libri in ${daysRemainingYear} giorni (~${fmt(windowDaysPerBook)} gg/libro se senza scadenza fissa).`
+   : `Obiettivo annuale già raggiunto.`;
+ }
+
+ const host = $('books');
+ host.innerHTML = '';
+ if (!state.books.length) {
+  host.innerHTML = '<div class="empty">La tua lista è ancora vuota. Aggiungi il primo libro.</div>';
+  return;
+ }
+
+ const indexed = state.books.map((b, idx) => ({b, idx}));
+ const activeItems = indexed.filter(x => x.b.started && !x.b.done);
+ const queuedItems = indexed.filter(x => !x.b.started && !x.b.done);
+ const doneItems = indexed.filter(x => x.b.done);
+ const ordered = [...activeItems, ...queuedItems, ...doneItems];
+
+ ordered.forEach(({b, idx}) => {
+  const isQueued = !b.started && !b.done;
+  const timing = getBookTiming(b, today, windowDaysPerBook);
+  const gap = Number(b.progress || 0) - timing.targetToday;
+  const dueShort = formatShortDate(timing.effectiveEndISO);
+
+  const row = document.createElement('div');
+  row.className = `book ${isQueued ? 'queued' : ''}`;
+
+  const metaText = b.done
+   ? (b.end ? `Finito il ${formatShortDate(b.end)}` : 'Completato · data fine non inserita')
+   : isQueued
+     ? 'In coda · non ancora avviato'
+     : timing.isCustomEnd
+       ? `Scadenza fissa (${fmt(timing.spanDays)} gg totali)`
+       : `~${fmt(timing.spanDays)} gg (entro il ${dueShort})`;
+
+  const progressCell = isQueued
+   ? `<div><button class="start-btn" data-action="start">Inizia</button></div>`
+   : `<div class="book-progress"><div class="field"><label>Letto %</label><input type="number" min="0" max="100" step="1" aria-label="Percentuale letta"></div></div>`;
+
+  const statusCell = b.done
+   ? `<div class="status done" title="Completato">${checkIcon}</div>`
+   : isQueued
+     ? `<span class="badge-queued">Da leggere</span>`
+     : `<div class="status ${gap < -5 ? 'late' : ''}">${gap >= -5 ? 'In linea' : 'Da recuperare'}</div><div class="book-meta">Oggi: ${fmt(timing.targetToday)}%</div>`;
+
+  const reorderControls = isQueued
+   ? `<div class="queue-move">
+       <button class="move-btn" data-action="up" title="Sposta su" aria-label="Sposta su">▴</button>
+       <button class="move-btn" data-action="down" title="Sposta giù" aria-label="Sposta giù">▾</button>
+      </div>`
+   : '';
+
+  const fineHintText = b.done
+   ? (b.end ? 'Data effettiva' : 'Opzionale')
+   : (b.end ? 'Fissa' : `Auto (~${fmt(timing.spanDays)} gg)`);
+
+  row.innerHTML = `
+   <div class="book-title-wrap">
+    <div class="book-title" title="Clicca per modificare il titolo"></div>
+    <div class="book-meta">${metaText}</div>
+   </div>
+   <div class="field"><label>Inizio</label><input type="date" data-field="start" aria-label="Data di inizio"></div>
+   <div class="field">
+    <div class="fine-head">
+     <label>Fine</label>
+     ${b.end ? `<button class="reset-date" data-action="clear-end" title="Torna al calcolo automatico">auto</button>` : ''}
+    </div>
+    <input type="date" data-field="end" aria-label="Data di fine">
+    <div class="fine-hint">${fineHintText}</div>
+   </div>
+   ${progressCell}
+   <div>${statusCell}</div>
+   <div class="book-actions">
+    ${reorderControls}
+    <button class="icon-btn" data-action="delete" title="Elimina libro" aria-label="Elimina libro">${trashIcon}</button>
+   </div>
+  `;
+
+  const titleWrap = row.querySelector('.book-title-wrap');
+  const titleEl = row.querySelector('.book-title');
+  titleEl.textContent = b.title;
+
+  titleEl.addEventListener('click', () => {
+   const input = document.createElement('input');
+   input.type = 'text';
+   input.className = 'book-title-input';
+   input.value = b.title;
+   titleWrap.replaceChild(input, titleEl);
+   input.focus();
+   input.select();
+
+   let savedEdit = false;
+   const commitEdit = () => {
+    if (savedEdit) return;
+    savedEdit = true;
+    const val = input.value.trim();
+    if (val) b.title = val;
+    save();
+   };
+   input.addEventListener('blur', commitEdit);
+   input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); commitEdit(); }
+    if (e.key === 'Escape') { savedEdit = true; render(); }
+   });
+  });
+
+  const startInput = row.querySelector('input[data-field="start"]');
+  startInput.value = b.start || '';
+  startInput.addEventListener('change', e => { b.start = e.target.value; save(); });
+
+  const endInput = row.querySelector('input[data-field="end"]');
+  endInput.value = b.end || (b.done ? '' : timing.effectiveEndISO);
+  endInput.addEventListener('change', e => {
+   b.end = e.target.value || '';
+   save();
+  });
+
+  const clearEndBtn = row.querySelector('[data-action="clear-end"]');
+  if (clearEndBtn) {
+   clearEndBtn.addEventListener('click', () => {
+    b.end = '';
+    save();
+   });
+  }
+
+  const pctInput = row.querySelector('input[type="number"]');
+  if (pctInput) {
+   pctInput.value = b.progress ?? 0;
+   pctInput.addEventListener('change', e => {
+    const val = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+    const wasDone = b.done;
+    b.progress = val;
+    b.done = val >= 100;
+    if (val > 0) b.started = true;
+    if (b.done && !wasDone && !b.end) {
+     b.end = todayISO();
+    }
+    save();
+   });
+  }
+
+  const startBtn = row.querySelector('[data-action="start"]');
+  if (startBtn) {
+   startBtn.addEventListener('click', () => {
+    b.started = true;
+    if (!b.start) b.start = todayISO();
+    save();
+   });
+  }
+
+  const upBtn = row.querySelector('[data-action="up"]');
+  if (upBtn) {
+   upBtn.addEventListener('click', () => {
+    const pos = queuedItems.findIndex(item => item.idx === idx);
+    if (pos > 0) {
+     const prevIdx = queuedItems[pos - 1].idx;
+     [state.books[idx], state.books[prevIdx]] = [state.books[prevIdx], state.books[idx]];
+     save();
+    }
+   });
+  }
+
+  const downBtn = row.querySelector('[data-action="down"]');
+  if (downBtn) {
+   downBtn.addEventListener('click', () => {
+    const pos = queuedItems.findIndex(item => item.idx === idx);
+    if (pos >= 0 && pos < queuedItems.length - 1) {
+     const nextIdx = queuedItems[pos + 1].idx;
+     [state.books[idx], state.books[nextIdx]] = [state.books[nextIdx], state.books[idx]];
+     save();
+    }
+   });
+  }
+
+  row.querySelector('[data-action="delete"]').addEventListener('click', () => {
+   if (confirm(`Eliminare “${b.title}” dalla lista?`)) {
+    state.books.splice(idx, 1);
+    save();
+   }
+  });
+
+  host.appendChild(row);
+ });
+}
+
+$('goal').addEventListener('change', e => {
+ state.goal = Math.max(1, Math.min(500, Number(e.target.value) || 1));
+ save();
+});
+
+$('sortQueueBtn').addEventListener('click', () => {
+ const queued = state.books.filter(b => !b.started && !b.done).sort((a, b) => {
+  const da = a.start || '9999-12-31';
+  const db = b.start || '9999-12-31';
+  if (da !== db) return da.localeCompare(db);
+  return a.title.localeCompare(b.title, 'it');
+ });
+ const others = state.books.filter(b => b.started || b.done);
+ const active = others.filter(b => !b.done);
+ const done = others.filter(b => b.done);
+ state.books = [...active, ...queued, ...done];
+ save();
+});
+
+$('toggleAdd').addEventListener('click', () => {
+ const drawer = $('addDrawer');
+ const isOpen = drawer.classList.toggle('open');
+ if (isOpen) {
+  $('newStart').value = todayISO();
+  $('newEnd').value = '';
+  $('newTitle').focus();
+ }
+});
+
+$('addBook').addEventListener('click', () => {
+ const title = $('newTitle').value.trim();
+ if (!title) { $('newTitle').focus(); return; }
+ state.books.push({
+  title,
+  start: $('newStart').value || todayISO(),
+  end: $('newEnd').value || '',
+  progress: 0,
+  started: true,
+  done: false
+ });
+ $('newTitle').value = '';
+ $('newStart').value = todayISO();
+ $('newEnd').value = '';
+ $('addDrawer').classList.remove('open');
+ save();
+});
+
+$('newTitle').addEventListener('keydown', e => { if (e.key === 'Enter') $('addBook').click(); });
+
+// Controlli pannello Sync GitHub
+$('toggleSyncBtn').addEventListener('click', () => {
+ $('ghToken').value = syncCfg.token || '';
+ $('ghGistId').value = syncCfg.gistId || '';
+ $('syncPanel').classList.toggle('open');
+});
+$('closeSyncBtn').addEventListener('click', () => $('syncPanel').classList.remove('open'));
+$('syncNowBtn').addEventListener('click', () => pullFromGist(false));
+
+$('saveSyncCfg').addEventListener('click', async () => {
+ syncCfg.token = $('ghToken').value.trim();
+ syncCfg.gistId = $('ghGistId').value.trim();
+ localStorage.setItem(SYNC_KEY, JSON.stringify(syncCfg));
+ if (!syncCfg.token) {
+  setSyncStatus('', 'Solo locale');
+  $('syncPanel').classList.remove('open');
+  return;
+ }
+ if (syncCfg.gistId) {
+  await pullFromGist(false);
+ } else {
+  await pushToGist();
+ }
+ $('syncPanel').classList.remove('open');
+});
+
+document.addEventListener('visibilitychange', () => {
+ if (document.visibilityState === 'visible' && syncCfg.token && syncCfg.gistId) {
+  pullFromGist(true);
+ }
+});
+
+$('newStart').value = todayISO();
+render();
+
+if (syncCfg.token && syncCfg.gistId) {
+ setSyncStatus('ok', 'Sincronizzato');
+ pullFromGist(true);
+} else if (syncCfg.token) {
+ setSyncStatus('busy', 'Collega Gist');
+}
+</script>
+</body>
+</html>
