@@ -169,11 +169,23 @@ button.icon-btn:hover{color:var(--rose);background:rgba(255,255,255,.04)}
 
 .add-drawer{
   display:none;
-  grid-template-columns:minmax(160px,1fr) 135px 135px auto;
+  grid-template-columns:minmax(160px,1fr) 78px 135px 135px auto;
   gap:14px;align-items:end;
   margin-top:14px;padding-top:14px;border-top:1px solid var(--line);
 }
 .add-drawer.open{display:grid}
+
+.active-time{font-size:12px;color:var(--lilac);font-weight:500;margin-top:4px}
+.title-line{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%}
+button.timer-btn{
+  color:var(--muted);padding:3px 5px;border-radius:6px;font-size:11.5px;font-weight:500;
+  display:inline-flex;align-items:center;gap:3px;line-height:1;flex-shrink:0;
+}
+button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
+.timer-edit{
+  display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);
+}
+.timer-edit input{width:40px;text-align:center;font-size:12px;padding:1px 2px}
 
 .table-header{
   display:grid;
@@ -345,6 +357,7 @@ button.icon-btn:hover{color:var(--rose);background:rgba(255,255,255,.04)}
 
  <div class="add-drawer" id="addDrawer">
   <div class="field"><label for="newTitle">Titolo del libro</label><input id="newTitle" type="text" placeholder="Cosa leggerai?"></div>
+  <div class="field" style="min-width:68px"><label for="newSecPerPage">sec/pag</label><input id="newSecPerPage" type="number" min="1" max="600" value="19"></div>
   <div class="field"><label for="newStart">Inizio</label><input id="newStart" type="date"></div>
   <div class="field"><label for="newEnd">Fine (opzionale)</label><input id="newEnd" type="date"></div>
   <button class="primary" id="addBook">Salva</button>
@@ -517,6 +530,13 @@ const trashIcon = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" s
 const checkIcon = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="Completato"><polyline points="20 6 9 17 4 12"/></svg>`;
 const calWhiteIcon = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`;
 const refreshIcon = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>`;
+const stopwatchIcon = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="10" y1="2" x2="14" y2="2"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="18" y1="7" x2="20" y2="5"/></svg>`;
+
+const PAGES_PER_PCT = 3; // 300 pagine standard su telefono = 3 pagine ogni 1%
+function formatMinutesLabel(mins){
+ const m = Math.max(0, Math.round(mins));
+ return m === 1 ? '1 minuto' : `${m} minuti`;
+}
 
 function getBookTiming(b, today, defaultWindowDays){
  const startRef = b.start || today;
@@ -613,6 +633,12 @@ function render(){
     ? `Fine ${dueShort} · ${fmt(timing.spanDays)} gg`
     : `Entro il ${dueShort} · ~${fmt(timing.spanDays)} gg`;
 
+   const secPerPage = Math.max(1, Number(b.secPerPage) || 19);
+   const dailyPct = 100 / Math.max(1, timing.spanDays);
+   const todayMins = (dailyPct * PAGES_PER_PCT * secPerPage) / 60;
+   const remainingPct = Math.max(0, 100 - currentPct);
+   const remainingMins = (remainingPct * PAGES_PER_PCT * secPerPage) / 60;
+
    const item = document.createElement('div');
    item.className = 'active-item';
    item.innerHTML = `
@@ -620,6 +646,7 @@ function render(){
      <div class="active-title"></div>
      <div class="active-pct">Oggi ${fmt(timing.targetToday)}% <span style="color:var(--muted);font-weight:400">· sei a ${fmt(currentPct)}%</span></div>
     </div>
+    <div class="active-time">Oggi ${formatMinutesLabel(todayMins)}, Mancano ${formatMinutesLabel(remainingMins)}</div>
     <div class="active-sub">
      <span>${labelDue}</span>
      <span class="active-state ${isBehind ? 'late' : ''}">${isBehind ? 'Da recuperare' : 'In linea'}</span>
@@ -710,9 +737,13 @@ function render(){
    ? `<span class="cal-pick-wrap" title="Scegli data di fine" aria-label="Scegli data di fine">${calWhiteIcon}<input type="date" data-picker="end" tabindex="-1" aria-hidden="true"></span>`
    : '';
 
+  const secVal = Math.max(1, Number(b.secPerPage) || 19);
   row.innerHTML = `
    <div class="book-title-wrap">
-    <div class="book-title" title="Clicca per modificare il titolo"></div>
+    <div class="title-line">
+     <div class="book-title" title="Clicca per modificare il titolo"></div>
+     <button type="button" class="timer-btn" data-action="edit-timer" title="Secondi per pagina (${secVal}s/pag) — clicca per modificare" aria-label="Modifica secondi per pagina">${stopwatchIcon}</button>
+    </div>
     ${metaText ? `<div class="book-meta">${metaText}</div>` : ''}
    </div>
    <div class="book-dates-row">
@@ -738,7 +769,7 @@ function render(){
    </div>
   `;
 
-  const titleWrap = row.querySelector('.book-title-wrap');
+  const titleLine = row.querySelector('.title-line');
   const titleEl = row.querySelector('.book-title');
   titleEl.textContent = b.title;
 
@@ -747,7 +778,7 @@ function render(){
    input.type = 'text';
    input.className = 'book-title-input';
    input.value = b.title;
-   titleWrap.replaceChild(input, titleEl);
+   titleLine.replaceChild(input, titleEl);
    input.focus();
    input.select();
 
@@ -765,6 +796,33 @@ function render(){
     if (e.key === 'Escape') { savedEdit = true; render(); }
    });
   });
+
+  const timerBtn = row.querySelector('[data-action="edit-timer"]');
+  if (timerBtn) {
+   timerBtn.addEventListener('click', () => {
+    const wrap = document.createElement('span');
+    wrap.className = 'timer-edit';
+    wrap.innerHTML = `${stopwatchIcon}<input type="number" min="1" max="600" value="${Math.max(1, Number(b.secPerPage) || 19)}" aria-label="Secondi per pagina"><span>s/pag</span>`;
+    titleLine.replaceChild(wrap, timerBtn);
+    const tInput = wrap.querySelector('input');
+    tInput.focus();
+    tInput.select();
+
+    let savedTimer = false;
+    const commitTimer = () => {
+     if (savedTimer) return;
+     savedTimer = true;
+     const v = Math.max(1, Math.min(600, Number(tInput.value) || 19));
+     b.secPerPage = v;
+     save();
+    };
+    tInput.addEventListener('blur', commitTimer);
+    tInput.addEventListener('keydown', e => {
+     if (e.key === 'Enter') { e.preventDefault(); commitTimer(); }
+     if (e.key === 'Escape') { savedTimer = true; render(); }
+    });
+   });
+  }
 
   const startInput = row.querySelector('input[data-field="start"]');
   startInput.value = b.start || '';
@@ -872,6 +930,7 @@ $('toggleAdd').addEventListener('click', () => {
  const drawer = $('addDrawer');
  const isOpen = drawer.classList.toggle('open');
  if (isOpen) {
+  $('newSecPerPage').value = 19;
   $('newStart').value = todayISO();
   $('newEnd').value = '';
   $('newTitle').focus();
@@ -881,8 +940,10 @@ $('toggleAdd').addEventListener('click', () => {
 $('addBook').addEventListener('click', () => {
  const title = $('newTitle').value.trim();
  if (!title) { $('newTitle').focus(); return; }
+ const secPerPage = Math.max(1, Math.min(600, Number($('newSecPerPage').value) || 19));
  state.books.push({
   title,
+  secPerPage,
   start: $('newStart').value || todayISO(),
   end: $('newEnd').value || '',
   progress: 0,
@@ -890,6 +951,7 @@ $('addBook').addEventListener('click', () => {
   done: false
  });
  $('newTitle').value = '';
+ $('newSecPerPage').value = 19;
  $('newStart').value = todayISO();
  $('newEnd').value = '';
  $('addDrawer').classList.remove('open');
