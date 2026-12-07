@@ -704,11 +704,11 @@ function render(){
   const row = document.createElement('div');
   row.className = `book ${isQueued ? 'queued' : ''}`;
 
-  const metaText = isQueued
-   ? 'In coda'
-   : timing.isCustomEnd
-     ? `Scadenza fissa (${fmt(timing.spanDays)} gg)`
-     : b.done ? '' : `~${fmt(timing.spanDays)} gg (entro il ${dueShort})`;
+  const metaText = b.done
+   ? ''
+   : isQueued
+     ? 'In coda'
+     : `${timing.isCustomEnd ? '' : '~'}${fmt(timing.spanDays)} gg (entro il ${dueShort})`;
 
   const progressCell = isQueued
    ? `<div><button class="start-btn" data-action="start">Inizia</button></div>`
@@ -738,11 +738,14 @@ function render(){
    : '';
 
   const secVal = Math.max(1, Number(b.secPerPage) || 19);
+  const timerBtnHTML = !b.done
+   ? `<button type="button" class="timer-btn" data-action="edit-timer" title="Secondi per pagina (${secVal}s/pag) — clicca per modificare" aria-label="Modifica secondi per pagina">${stopwatchIcon}</button>`
+   : '';
   row.innerHTML = `
    <div class="book-title-wrap">
     <div class="title-line">
      <div class="book-title" title="Clicca per modificare il titolo"></div>
-     <button type="button" class="timer-btn" data-action="edit-timer" title="Secondi per pagina (${secVal}s/pag) — clicca per modificare" aria-label="Modifica secondi per pagina">${stopwatchIcon}</button>
+     ${timerBtnHTML}
     </div>
     ${metaText ? `<div class="book-meta">${metaText}</div>` : ''}
    </div>
