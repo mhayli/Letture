@@ -190,6 +190,9 @@ button.icon-btn:hover{color:var(--rose);background:rgba(255,255,255,.04)}
   grid-template-columns:minmax(175px,1fr) 122px 146px 72px 128px 56px;
   gap:12px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line);
 }
+.book-dates-row{display:contents}
+.book-progress-cell{display:contents}
+.book-status-cell{display:contents}
 .book:last-child{border-bottom:0}
 .book.queued{opacity:.8}
 .book-title{font-weight:550;overflow-wrap:anywhere;cursor:pointer;border-bottom:1px dashed transparent;display:inline-block;transition:color .15s,border-color .15s}
@@ -202,6 +205,7 @@ button.icon-btn:hover{color:var(--rose);background:rgba(255,255,255,.04)}
   display:inline-block;font-size:11px;color:var(--muted);
   background:rgba(255,255,255,.05);padding:2px 7px;border-radius:99px;
 }
+.status-group{display:flex;flex-direction:column;min-width:0}
 .status{font-size:12px;color:var(--blue);font-weight:500;display:inline-flex;align-items:center;gap:5px}
 .status.late{color:var(--rose)}
 .status.done{color:var(--lilac)}
@@ -211,14 +215,57 @@ button.icon-btn:hover{color:var(--rose);background:rgba(255,255,255,.04)}
 .footer{color:var(--muted);font-size:12px;text-align:center;margin-top:24px}
 
 @media(max-width:840px){
- main{padding:26px 16px 48px}
- .top-grid{grid-template-columns:1fr}
- .sync-grid{grid-template-columns:1fr}
- .table-header{display:none}
- .book{grid-template-columns:1fr 1fr;gap:8px 10px}
- .book-title-wrap{grid-column:1/-1}
- .book-actions{justify-self:end}
- .add-drawer.open{grid-template-columns:1fr 1fr}
+ body,main{max-width:100%;overflow-x:clip}
+ main{padding:20px 12px 44px}
+ .section{padding:14px;overflow:hidden;max-width:100%}
+ .metric{padding:14px;overflow:hidden;max-width:100%}
+ .top-grid{grid-template-columns:minmax(0,1fr)}
+ .sync-grid{grid-template-columns:minmax(0,1fr)}
+ .table-header{display:none !important}
+ .book{
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:
+   "title actions"
+   "dates progress"
+   "status status";
+  gap:8px;
+  padding:11px 0;
+  width:100%;
+  max-width:100%;
+ }
+ .book-title-wrap{grid-area:title;min-width:0;overflow:hidden}
+ .book-title{font-size:14.5px}
+ .book-actions{grid-area:actions;align-self:start;justify-self:end;gap:0;flex-shrink:0}
+ .book-dates-row{
+  grid-area:dates;
+  display:flex !important;align-items:center;gap:10px;flex-wrap:wrap;
+  min-width:0;max-width:100%;
+ }
+ .book-dates-row .field{min-width:0;max-width:100%;gap:2px}
+ .book-dates-row .field::before{
+  content:attr(data-mob-label);
+  font-size:10.5px;color:var(--muted);line-height:1.1;
+ }
+ .book-dates-row input[type=date]{font-size:11.5px;padding:2px 0;max-width:96px}
+ .book-progress-cell{
+  grid-area:progress;
+  display:flex !important;flex-direction:column;align-items:flex-end;justify-content:center;gap:2px;
+  white-space:nowrap;flex-shrink:0;
+ }
+ .book-progress-cell::before{
+  content:"% lettura";
+  font-size:10.5px;color:var(--muted);line-height:1.1;
+ }
+ .book-progress input{width:44px;font-size:13px;padding:2px 0}
+ .book-status-cell{
+  grid-area:status;
+  display:block !important;
+  padding-top:4px;min-width:0;max-width:100%;
+ }
+ .book-status-cell .status-group{
+  display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;width:100%;
+ }
+ .add-drawer.open{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  .add-drawer .primary{grid-column:1/-1;justify-self:start}
 }
 </style>
@@ -592,7 +639,7 @@ function render(){
   host.innerHTML = '<div class="empty">La tua lista è ancora vuota. Aggiungi il primo libro.</div>';
   return;
  }
- headerEl.style.display = 'grid';
+ headerEl.style.display = window.innerWidth > 840 ? 'grid' : 'none';
 
  const indexed = state.books.map((b, idx) => ({
   b,
@@ -668,21 +715,23 @@ function render(){
     <div class="book-title" title="Clicca per modificare il titolo"></div>
     ${metaText ? `<div class="book-meta">${metaText}</div>` : ''}
    </div>
-   <div class="field">
-    <div class="date-inline">
-     <input type="date" data-field="start" aria-label="Inizio">
-     ${startCalPicker}
+   <div class="book-dates-row">
+    <div class="field" data-mob-label="Inizio">
+     <div class="date-inline">
+      <input type="date" data-field="start" aria-label="Inizio">
+      ${startCalPicker}
+     </div>
+    </div>
+    <div class="field" data-mob-label="Fine">
+     <div class="end-inline">
+      <input type="date" data-field="end" aria-label="Fine">
+      ${endCalPicker}
+      ${autoBtn}
+     </div>
     </div>
    </div>
-   <div class="field">
-    <div class="end-inline">
-     <input type="date" data-field="end" aria-label="Fine">
-     ${endCalPicker}
-     ${autoBtn}
-    </div>
-   </div>
-   ${progressCell}
-   <div>${statusCell}</div>
+   <div class="book-progress-cell">${progressCell}</div>
+   <div class="book-status-cell"><div class="status-group">${statusCell}</div></div>
    <div class="book-actions">
     ${reorderControls}
     <button class="icon-btn" data-action="delete" title="Elimina libro" aria-label="Elimina libro">${trashIcon}</button>
