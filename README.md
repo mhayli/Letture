@@ -1,2 +1,0 @@
-# Letture
-Tracking di lettura
