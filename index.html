@@ -1102,11 +1102,26 @@ function save(){
 function daysInYear(y){ return (new Date(y,1,29).getMonth()===1) ? 366 : 365; }
 function dateDiff(a,b){ return Math.floor((new Date(b+'T12:00:00') - new Date(a+'T12:00:00')) / 86400000); }
 
-function addDaysISO(startStr, daysFloat){
+function addDaysISO(startStr, daysInt){
  const d = new Date((startStr || todayISO()) + 'T12:00:00');
- const daysToAdd = Math.max(0, Math.ceil(daysFloat) - 1);
- d.setDate(d.getDate() + daysToAdd);
+ d.setDate(d.getDate() + Math.max(0, Math.round(daysInt)));
  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0,10);
+}
+
+// Restituisce il giorno di offset (0 = oggi) per lo slot k-esimo (0 .. totalSlots-1)
+// distribuendo `totalDays` in modo uniforme entro la fine dell'anno senza superare `totalDays`.
+function slotOffsetDay(k, totalSlots, totalDays){
+ if (totalSlots <= 0 || totalDays <= 0) return 0;
+ const offset = Math.floor((k * totalDays) / totalSlots);
+ return Math.min(Math.max(0, totalDays - 1), offset);
+}
+
+// Restituisce il numero di giorni assegnati allo slot k-esimo (0 .. totalSlots-1)
+function slotDurationDays(k, totalSlots, totalDays){
+ if (totalSlots <= 0 || totalDays <= 0) return 1;
+ const startOff = Math.floor((k * totalDays) / totalSlots);
+ const nextOff = Math.floor(((k + 1) * totalDays) / totalSlots);
+ return Math.max(1, nextOff - startOff);
 }
 
 function formatShortDate(isoStr){
@@ -1135,7 +1150,9 @@ function formatMinutesLabel(mins){
  return m === 1 ? '1 minuto' : `${m} minuti`;
 }
 
-function getBookTiming(b, today, defaultWindowDays){
+function getBookTiming(b, today, defaultWindowDays, slotInfo = null){
+ const yr = Number((today || todayISO()).slice(0, 4)) || currentYear();
+ const yearEndISO = `${yr}-12-31`;
  const startRef = b.start || today;
  if (b.end) {
   const totalSpan = Math.max(1, dateDiff(startRef, b.end) + 1);
@@ -1150,14 +1167,22 @@ function getBookTiming(b, today, defaultWindowDays){
    daysLeft
   };
  }
- const autoEndISO = addDaysISO(startRef, defaultWindowDays);
+ const spanDays = slotInfo && slotInfo.durationDays ? slotInfo.durationDays : Math.max(1, Math.round(defaultWindowDays));
+ let autoEndISO;
+ if (slotInfo && slotInfo.endISO) {
+  autoEndISO = slotInfo.endISO;
+ } else {
+  const rawEnd = addDaysISO(startRef, Math.max(0, spanDays - 1));
+  autoEndISO = rawEnd > yearEndISO ? yearEndISO : rawEnd;
+ }
+ const totalSpan = Math.max(1, dateDiff(startRef, autoEndISO) + 1);
  const elapsed = Math.max(0, dateDiff(startRef, today));
- const targetToday = b.done ? 100 : Math.min(100, ((elapsed + 1) / Math.max(1, defaultWindowDays)) * 100);
+ const targetToday = b.done ? 100 : Math.min(100, ((elapsed + 1) / totalSpan) * 100);
  const daysLeft = dateDiff(today, autoEndISO);
  return {
   effectiveEndISO: autoEndISO,
   isCustomEnd: false,
-  spanDays: defaultWindowDays,
+  spanDays: totalSpan,
   targetToday,
   daysLeft
  };
@@ -1217,7 +1242,25 @@ function render(){
   paceEl.textContent = 'In linea';
  }
 
+ const availableDaysUntilYearEnd = Math.max(1, dateDiff(today, yearEnd) + 1);
+ const effectiveRemainingBooks = Math.max(1, remainingGoalBooks);
+ const uniformDaysPerRemainingBook = availableDaysUntilYearEnd / effectiveRemainingBooks;
+
  const readingBooks = state.books.filter(b => b.started && !b.done);
+ const activeSlotByBook = new Map();
+ const autoReadingBooks = readingBooks.filter(b => !b.end && !b.noAutoEnd);
+ autoReadingBooks.forEach((rb, idx) => {
+  const k = Math.min(effectiveRemainingBooks - 1, idx);
+  const dur = slotDurationDays(k, effectiveRemainingBooks, availableDaysUntilYearEnd);
+  const baseStart = rb.start && rb.start >= today ? rb.start : today;
+  const rawEnd = addDaysISO(baseStart, Math.max(0, dur - 1));
+  const clampedEnd = rawEnd > yearEnd ? yearEnd : rawEnd;
+  activeSlotByBook.set(rb, {
+   durationDays: Math.max(1, dateDiff(baseStart, clampedEnd) + 1),
+   endISO: clampedEnd
+  });
+ });
+
  const activeHost = $('activeBookList');
  activeHost.innerHTML = '';
 
@@ -1225,7 +1268,7 @@ function render(){
   activeHost.innerHTML = `<div class="empty">${state.books.length ? 'Nessun libro in lettura. Premi "Inizia" nella lista.' : 'Aggiungi un libro per iniziare.'}</div>`;
  } else {
   readingBooks.forEach(b => {
-   const timing = getBookTiming(b, today, windowDaysPerBook);
+   const timing = getBookTiming(b, today, uniformDaysPerRemainingBook, activeSlotByBook.get(b) || null);
    const currentPct = Number(b.progress || 0);
    const isBehind = currentPct < timing.targetToday - 5;
    const dueShort = formatShortDate(timing.effectiveEndISO);
@@ -1290,7 +1333,7 @@ function render(){
  const indexed = state.books.map((b, idx) => ({
   b,
   idx,
-  timing: getBookTiming(b, today, windowDaysPerBook)
+  timing: getBookTiming(b, today, uniformDaysPerRemainingBook, activeSlotByBook.get(b) || null)
  }));
 
  const sortByEndDate = (a, b) => {
@@ -1313,7 +1356,7 @@ function render(){
  });
 
  const ordered = [...activeItems, ...queuedItems, ...doneItems];
- renderCalendar(today, remainingGoalBooks, windowDaysPerBook, activeItems, queuedItems);
+ renderCalendar(today, remainingGoalBooks, uniformDaysPerRemainingBook, activeItems, queuedItems, completed, goal, availableDaysUntilYearEnd, yearEnd);
 
  ordered.forEach(({b, idx, timing}) => {
   const isQueued = !b.started && !b.done;
@@ -1739,39 +1782,48 @@ function getTargetPctOnDate(b, iso, defaultWindowDays){
  return Math.min(100, ((elapsed + 1) / totalSpan) * 100);
 }
 
-function computePlannedStarts(today, remainingGoalBooks, windowDaysPerBook, activeBooks, queuedBooks){
- if (remainingGoalBooks <= 0) return [];
- const span = Math.max(1, Math.ceil(windowDaysPerBook));
- let cursorISO = today;
- if (activeBooks.length) {
-  const earliestActiveEnd = activeBooks
-   .map(x => x.timing.effectiveEndISO)
-   .filter(Boolean)
-   .sort()[0];
-  if (earliestActiveEnd && earliestActiveEnd >= today) {
-   cursorISO = addCalendarDaysISO(earliestActiveEnd, 1);
-  }
- }
+function computePlannedStarts(today, remainingGoalBooks, completedCount, goalCount, availableDaysUntilYearEnd, yearEndISO, activeBooks, queuedBooks){
+ if (remainingGoalBooks <= 0 || availableDaysUntilYearEnd <= 0) return [];
  const alreadyInProgress = Math.min(remainingGoalBooks, activeBooks.length);
  const futureSlotsNeeded = Math.max(0, remainingGoalBooks - alreadyInProgress);
  const planned = [];
- let nextStart = cursorISO;
+
+ let earliestFutureStartISO = today;
+ if (activeBooks.length) {
+  const latestActiveEnd = activeBooks
+   .map(x => x.timing.effectiveEndISO)
+   .filter(Boolean)
+   .sort()
+   .pop();
+  if (latestActiveEnd && latestActiveEnd >= today) {
+   earliestFutureStartISO = addCalendarDaysISO(latestActiveEnd, 1);
+  }
+ }
+ if (earliestFutureStartISO > yearEndISO) return [];
+
+ const minStartOffset = Math.max(0, dateDiff(today, earliestFutureStartISO));
+ const remainingSpanDays = Math.max(1, availableDaysUntilYearEnd - minStartOffset);
 
  for (let i = 0; i < futureSlotsNeeded; i++) {
+  const slotIndex = alreadyInProgress + i;
+  const relOffset = slotOffsetDay(i, futureSlotsNeeded, remainingSpanDays);
+  const startDate = addCalendarDaysISO(earliestFutureStartISO, relOffset);
+  if (startDate > yearEndISO) break;
+
+  const bookNumber = Math.min(goalCount, completedCount + slotIndex + 1);
   const queuedBook = queuedBooks[i];
   const label = queuedBook
    ? `⚑ Inizio: ${queuedBook.title}`
-   : `⚑ Inizio libro #${alreadyInProgress + i + 1}`;
+   : `⚑ Inizio libro #${bookNumber}`;
   planned.push({
-   date: nextStart,
+   date: startDate,
    label
   });
-  nextStart = addCalendarDaysISO(nextStart, span);
  }
  return planned;
 }
 
-function renderCalendar(today, remainingGoalBooks, windowDaysPerBook, activeItems, queuedItems){
+function renderCalendar(today, remainingGoalBooks, windowDaysPerBook, activeItems, queuedItems, completedCount = 0, goalCount = 26, availableDaysUntilYearEnd = 24, yearEndISO = `${new Date().getFullYear()}-12-31`){
  const grid = $('calGrid');
  const weekdaysEl = $('calWeekdays');
  if (!grid) return;
@@ -1803,7 +1855,7 @@ function renderCalendar(today, remainingGoalBooks, windowDaysPerBook, activeItem
  const cellCount = calWeek ? 7 : 42;
 
  const queuedBooksInOrder = state.books.filter(b => !b.started && !b.done);
- const plannedStarts = computePlannedStarts(today, remainingGoalBooks, windowDaysPerBook, activeItems, queuedBooksInOrder);
+ const plannedStarts = computePlannedStarts(today, remainingGoalBooks, completedCount, goalCount, availableDaysUntilYearEnd, yearEndISO, activeItems, queuedBooksInOrder);
  const plannedByDate = new Map();
  plannedStarts.forEach(p => {
   if (!plannedByDate.has(p.date)) plannedByDate.set(p.date, []);
