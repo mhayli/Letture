@@ -107,15 +107,16 @@ input[type=number] { -moz-appearance: textfield; }
   color:var(--lilac);
   background:transparent;
   border:0;
-  border-bottom:1.5px solid var(--line);
+  border-radius:6px;
   width:38px;
-  padding:0 2px;
+  padding:1px 2px;
   text-align:center;
   outline:none;
-  border-radius:0;
   font-variant-numeric:tabular-nums;
+  transition:background .15s,color .15s;
 }
-.goal-badge-input:focus{border-bottom-color:var(--blue);color:var(--blue)}
+.goal-badge-input:hover{background:rgba(255,255,255,.04)}
+.goal-badge-input:focus{background:rgba(169,216,232,.1);color:var(--blue)}
 .badge-2026-unit{
   font-size:clamp(11.5px,0.2vw + 11px,12.5px);
   font-weight:600;
@@ -149,7 +150,17 @@ input[type=number] { -moz-appearance: textfield; }
 }
 .active-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .active-title{font-weight:600;font-size:clamp(14.5px,0.3vw + 13.8px,16px);overflow-wrap:anywhere}
-.active-pct{font-size:clamp(13.5px,0.25vw + 13px,14.5px);font-weight:600;color:var(--blue);white-space:nowrap}
+.active-pct{font-size:clamp(13.5px,0.25vw + 13px,14.5px);font-weight:600;color:var(--blue);white-space:nowrap;display:inline-flex;align-items:baseline;gap:4px}
+.active-pct-inline{display:inline-flex;align-items:baseline;gap:1px;color:var(--muted);font-weight:400}
+.active-pct-input{
+  width:auto;min-width:2ch;max-width:5ch;field-sizing:content;
+  font:inherit;font-weight:600;color:var(--text);
+  background:transparent;border:0;border-radius:6px;
+  padding:1px 2px;text-align:left;font-variant-numeric:tabular-nums;
+  outline:none;transition:background .15s,color .15s;
+}
+.active-pct-input:hover{background:rgba(255,255,255,.04)}
+.active-pct-input:focus{background:rgba(169,216,232,.1);color:var(--blue)}
 .active-sub{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:3px;font-size:clamp(12px,0.2vw + 11.5px,13px);color:var(--muted);flex-wrap:wrap}
 .active-state{font-weight:550;color:var(--blue)}
 .active-state.late{color:var(--rose)}
@@ -169,14 +180,12 @@ input[type=number] { -moz-appearance: textfield; }
 .cal-dot{width:8px;height:8px;border-radius:99px;flex-shrink:0}
 .cal-dot.done{background:var(--lilac)}
 .cal-dot.reading{background:var(--blue)}
-.cal-dot.target{background:var(--rose)}
+.cal-dot.target{background:transparent;border:1.5px solid var(--rose)}
 .cal-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:6px;text-align:center;font-size:11.5px;font-weight:600;color:var(--muted)}
 .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .cal-view-toggle{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px;gap:2px}
 .cal-view-toggle button{font-size:11.5px;padding:3px 8px;border-radius:6px;color:var(--muted)}
 .cal-view-toggle button.active{background:var(--lilac);color:#292b33}
-.cal-weekdays.weekend-view,.cal-grid.weekend-view{grid-template-columns:repeat(2,minmax(0,1fr))}
-.cal-grid.weekend-view .cal-day{min-height:96px}
 .cal-day{
   min-height:74px;background:var(--bg);border:1px solid var(--line);border-radius:10px;
   padding:6px;display:flex;flex-direction:column;gap:4px;min-width:0;
@@ -187,26 +196,66 @@ input[type=number] { -moz-appearance: textfield; }
 .cal-day.today .cal-day-num{color:var(--blue)}
 .cal-ev{
   font-size:10.5px;line-height:1.25;padding:3px 6px;border-radius:6px;
-  white-space:normal;overflow-wrap:anywhere;word-break:break-word;font-weight:550;
+  white-space:normal;overflow-wrap:break-word;hyphens:auto;font-weight:550;
 }
+.cal-pct{font-weight:500;opacity:.85}
+
+/* Vista compatta: puntini nelle celle + dettaglio del giorno sotto */
+.cal-grid.compact .cal-day{min-height:54px;cursor:pointer;align-items:center;justify-content:flex-start;gap:5px;padding:6px 2px;-webkit-tap-highlight-color:transparent}
+.cal-grid.compact .cal-day-num{justify-content:center;font-size:13px}
+.cal-grid.compact .cal-day.today .cal-day-num{font-weight:700}
+.cal-grid.compact .cal-day.selected{border-color:var(--lilac);background:rgba(201,184,237,.1)}
+.cal-grid.compact .cal-day.today.selected{border-color:var(--blue)}
+.cal-dots{display:flex;gap:3px;justify-content:center;align-items:center;flex-wrap:wrap;min-height:8px}
+.cal-dots .cal-dot{width:7px;height:7px}
+.cal-dots-more{font-size:9px;line-height:1;color:var(--muted);font-weight:600}
+.cal-detail{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.cal-detail[hidden]{display:none}
+.cal-detail-title{font-weight:600;font-size:14.5px;margin-bottom:8px}
+.cal-detail-empty{font-size:13.5px;color:var(--muted)}
+.cal-detail .cal-ev{font-size:14px;line-height:1.35;padding:7px 10px;border-radius:9px;margin-top:6px}
+.cal-detail .cal-ev:first-of-type{margin-top:0}
 .cal-ev.done{background:rgba(201,184,237,.18);color:var(--lilac)}
 .cal-ev.reading{background:rgba(169,216,232,.18);color:var(--blue)}
 .cal-ev.target{background:rgba(224,178,189,.18);color:var(--rose);border:1px dashed rgba(224,178,189,.55)}
 @media(max-width:840px){
-  .cal-weekdays,.cal-grid{gap:4px}
-  .cal-day{min-height:56px;padding:4px;border-radius:8px;gap:2px}
+  .cal-section{padding:12px 8px}
+  .cal-weekdays,.cal-grid{gap:3px}
+  .cal-weekdays{font-size:10.5px}
+  .cal-day{min-height:56px;padding:3px;border-radius:8px;gap:2px}
+  .cal-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -8px;padding:0 8px 8px;scrollbar-width:thin;overscroll-behavior-x:contain}
+  .cal-scroll-inner.wide{min-width:728px}
+  .cal-grid:not(.compact):not(.week-view) .cal-ev{font-size:10.5px;line-height:1.25;padding:3px 6px}
+  .cal-toolbar{gap:8px}
+  .cal-nav{flex-wrap:wrap;row-gap:8px;width:100%}
+  .cal-view-toggle{margin-left:auto}
+  .cal-view-toggle button{padding:5px 10px;font-size:12px}
   .cal-day-num{font-size:10.5px}
   .cal-ev{font-size:9.5px;line-height:1.22;padding:2px 4px}
   .cal-legend{font-size:11px;gap:8px}
 }
 .section{margin-bottom:16px}
+
+/* Vista settimana: un giorno per riga */
+.cal-scroll-inner.is-week .cal-weekdays{display:none}
+.cal-grid.week-view{grid-template-columns:minmax(0,1fr);gap:6px}
+.cal-grid.week-view .cal-day{min-height:0;flex-direction:row;align-items:flex-start;gap:12px;padding:10px 12px;border-radius:12px}
+.cal-week-label{flex:0 0 44px;display:flex;flex-direction:column;align-items:center;gap:1px}
+.cal-week-dow{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.cal-week-num{font-size:22px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.cal-week-mon{font-size:10.5px;color:var(--muted);text-transform:uppercase}
+.cal-day.today .cal-week-dow,.cal-day.today .cal-week-num{color:var(--blue)}
+.cal-week-events{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;align-self:center}
+.cal-week-empty{font-size:13px;color:var(--muted)}
+.cal-grid.week-view .cal-ev{font-size:14px;line-height:1.35;padding:7px 10px;border-radius:9px}
 .section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 h2{font-size:clamp(17.5px,0.4vw + 16.5px,20px);font-weight:600;margin:0}
 
 .field{display:flex;flex-direction:column;gap:4px;min-width:90px}
 label{font-size:11.5px;color:var(--muted)}
-input{font:inherit;color:var(--text);background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:5px 2px;outline:none;min-width:0}
-input:focus{border-bottom-color:var(--blue)}
+input{font:inherit;color:var(--text);background:transparent;border:0;border-radius:6px;padding:4px 6px;outline:none;min-width:0;transition:background .15s,color .15s}
+input:hover{background:rgba(255,255,255,.04)}
+input:focus{background:rgba(169,216,232,.1);color:var(--blue)}
 input[type=date]{color-scheme:dark;font-size:13px}
 input[type=date]::-webkit-calendar-picker-indicator{
   cursor:pointer;
@@ -299,23 +348,26 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
 
 .table-header{
   display:grid;
-  grid-template-columns:minmax(175px,1fr) 122px 146px 72px 128px 56px;
+  grid-template-columns:minmax(175px,1fr) 126px 150px 76px 128px 56px;
   gap:12px;align-items:center;
-  padding:8px 2px;margin-top:12px;
+  padding:8px 13px;margin-top:12px;
   border-bottom:1px solid var(--line);
   font-size:clamp(12px,0.2vw + 11.5px,13px);color:var(--muted);font-weight:600;
 }
 
-.book-list{display:flex;flex-direction:column;gap:2px}
+.book-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
 .book{
   display:grid;
-  grid-template-columns:minmax(175px,1fr) 122px 146px 72px 128px 56px;
-  gap:12px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line);
+  grid-template-columns:minmax(175px,1fr) 126px 150px 76px 128px 56px;
+  gap:12px;align-items:center;
+  padding:11px 13px;
+  border-radius:11px;
+  background:rgba(255,255,255,.025);
+  border:1px solid rgba(255,255,255,.04);
 }
 .book-dates-row{display:contents}
 .book-progress-cell{display:contents}
 .book-status-cell{display:contents}
-.book:last-child{border-bottom:0}
 .book.queued{opacity:.8}
 .book-title{font-weight:550;overflow-wrap:anywhere;cursor:pointer;border-bottom:1px dashed transparent;display:inline-block;transition:color .15s,border-color .15s}
 .book-title:hover{color:var(--blue);border-bottom-color:var(--blue)}
@@ -354,7 +406,7 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
    "dates progress"
    "status status";
   gap:8px;
-  padding:11px 0;
+  padding:11px 12px;
   width:100%;
   max-width:100%;
  }
@@ -494,8 +546,9 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
     <button class="ghost" id="calNextBtn" title="Mese successivo" aria-label="Mese successivo">›</button>
     <button class="ghost" id="calTodayBtn">Oggi</button>
     <div class="cal-view-toggle" role="group" aria-label="Vista calendario">
-     <button type="button" id="calViewMonthBtn" class="active">Mese</button>
-     <button type="button" id="calViewWeekendBtn">Weekend</button>
+     <button type="button" id="calViewCompactBtn">Compatta</button>
+     <button type="button" id="calViewMonthBtn">Mese</button>
+     <button type="button" id="calViewWeekBtn">Settimana</button>
     </div>
    </div>
    <div class="cal-legend">
@@ -504,10 +557,15 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
     <span class="cal-legend-item"><span class="cal-dot target"></span>Inizio stimato libro</span>
    </div>
   </div>
-  <div class="cal-weekdays" id="calWeekdays">
-   <div>Lun</div><div>Mar</div><div>Mer</div><div>Gio</div><div>Ven</div><div>Sab</div><div>Dom</div>
+  <div class="cal-scroll" id="calScroll">
+   <div class="cal-scroll-inner" id="calScrollInner">
+    <div class="cal-weekdays" id="calWeekdays">
+     <div>Lun</div><div>Mar</div><div>Mer</div><div>Gio</div><div>Ven</div><div>Sab</div><div>Dom</div>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+   </div>
   </div>
-  <div class="cal-grid" id="calGrid"></div>
+  <div class="cal-detail" id="calDetail" hidden></div>
  </div>
 </section>
 
@@ -809,7 +867,7 @@ function render(){
    item.innerHTML = `
     <div class="active-top">
      <div class="active-title"></div>
-     <div class="active-pct">Oggi ${fmt(timing.targetToday)}% <span style="color:var(--muted);font-weight:400">· sei a ${fmt(currentPct)}%</span></div>
+     <div class="active-pct">Oggi ${fmt(timing.targetToday)}% <span class="active-pct-inline">· sei a <input type="number" class="active-pct-input" min="0" max="100" step="0.1" aria-label="Percentuale di lettura"><span>%</span></span></div>
     </div>
     <div class="active-time">Oggi ${formatMinutesLabel(todayMins)}, Mancano ${formatMinutesLabel(remainingMins)}</div>
     <div class="active-sub">
@@ -819,6 +877,25 @@ function render(){
     <div class="mini-bar"><div class="mini-fill ${isBehind ? 'late' : ''}" style="width:${Math.min(100, currentPct)}%"></div></div>
    `;
    item.querySelector('.active-title').textContent = b.title;
+   const pctField = item.querySelector('.active-pct-input');
+   pctField.value = b.progress ?? 0;
+   const syncPctWidth = () => {
+    const len = String(pctField.value || '0').length;
+    pctField.style.width = `${Math.max(2, Math.min(5, len + 0.4))}ch`;
+   };
+   syncPctWidth();
+   pctField.addEventListener('input', syncPctWidth);
+   pctField.addEventListener('change', e => {
+    const val = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+    const wasDone = b.done;
+    b.progress = val;
+    b.done = val >= 100;
+    if (val > 0) b.started = true;
+    if (b.done && !wasDone && !b.end) {
+     b.end = todayISO();
+    }
+    save();
+   });
    activeHost.appendChild(item);
   });
  }
@@ -1196,7 +1273,15 @@ document.addEventListener('visibilitychange', () => {
 });
 
 let calOpen = false;
-let calWeekendOnly = false;
+let calView = window.matchMedia('(max-width:840px)').matches ? 'compact' : 'month';
+function mondayOf(d){
+ const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+ x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+ return x;
+}
+let calWeekStart = mondayOf(new Date());
+let calSelectedISO = '';
+let calEventsByDate = new Map();
 let calCursor = new Date();
 calCursor.setDate(1);
 
@@ -1258,18 +1343,30 @@ function renderCalendar(today, remainingGoalBooks, windowDaysPerBook, activeItem
  if (!grid) return;
  const y = calCursor.getFullYear();
  const m = calCursor.getMonth();
- const monthName = new Date(y, m, 1).toLocaleDateString('it-IT', {month:'long', year:'numeric'});
- $('calMonthLabel').textContent = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+ const calCompact = calView === 'compact';
+ const calWeek = calView === 'week';
+ if (calWeek) {
+  const ws = calWeekStart;
+  const we = new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + 6);
+  const shortMon = d => d.toLocaleDateString('it-IT', {month:'short'}).replace('.', '');
+  $('calMonthLabel').textContent = ws.getMonth() === we.getMonth()
+   ? `${ws.getDate()}–${we.getDate()} ${we.toLocaleDateString('it-IT', {month:'long'})} ${we.getFullYear()}`
+   : `${ws.getDate()} ${shortMon(ws)} – ${we.getDate()} ${shortMon(we)} ${we.getFullYear()}`;
+ } else {
+  const monthName = new Date(y, m, 1).toLocaleDateString('it-IT', {month:'long', year:'numeric'});
+  $('calMonthLabel').textContent = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+ }
 
- weekdaysEl.classList.toggle('weekend-view', calWeekendOnly);
- grid.classList.toggle('weekend-view', calWeekendOnly);
- weekdaysEl.innerHTML = calWeekendOnly
-  ? '<div>Sab</div><div>Dom</div>'
-  : '<div>Lun</div><div>Mar</div><div>Mer</div><div>Gio</div><div>Ven</div><div>Sab</div><div>Dom</div>';
+ grid.classList.toggle('compact', calCompact);
+ grid.classList.toggle('week-view', calWeek);
+ $('calScrollInner').classList.toggle('wide', calView === 'month');
+ $('calScrollInner').classList.toggle('is-week', calWeek);
+ calEventsByDate = new Map();
 
  const firstDay = new Date(y, m, 1);
  const startOffset = (firstDay.getDay() + 6) % 7;
- const startCellDate = new Date(y, m, 1 - startOffset);
+ const startCellDate = calWeek ? new Date(calWeekStart) : new Date(y, m, 1 - startOffset);
+ const cellCount = calWeek ? 7 : 42;
 
  const queuedBooksInOrder = state.books.filter(b => !b.started && !b.done);
  const plannedStarts = computePlannedStarts(today, remainingGoalBooks, windowDaysPerBook, activeItems, queuedBooksInOrder);
@@ -1280,13 +1377,11 @@ function renderCalendar(today, remainingGoalBooks, windowDaysPerBook, activeItem
  });
 
  grid.innerHTML = '';
- for (let i = 0; i < 42; i++) {
+ for (let i = 0; i < cellCount; i++) {
   const cellDate = new Date(startCellDate.getFullYear(), startCellDate.getMonth(), startCellDate.getDate() + i);
-  const dow = cellDate.getDay();
-  if (calWeekendOnly && dow !== 0 && dow !== 6) continue;
 
   const iso = toLocalISO(cellDate);
-  const isOutside = cellDate.getMonth() !== m;
+  const isOutside = !calWeek && cellDate.getMonth() !== m;
   const isToday = iso === today;
 
   const events = [];
@@ -1308,7 +1403,8 @@ function renderCalendar(today, remainingGoalBooks, windowDaysPerBook, activeItem
      const dayTargetPct = getTargetPctOnDate(b, iso, windowDaysPerBook);
      events.push({
       cls: 'reading',
-      text: `▶ ${b.title} (${fmt(dayTargetPct)}%)`
+      text: `▶ ${b.title}`,
+      pct: `${fmt(dayTargetPct)}%`
      });
     }
    }
@@ -1319,19 +1415,69 @@ function renderCalendar(today, remainingGoalBooks, windowDaysPerBook, activeItem
    events.push({cls:'target', text: pt.label});
   });
 
+  calEventsByDate.set(iso, events);
   const dayEl = document.createElement('div');
+  dayEl.dataset.iso = iso;
   dayEl.className = `cal-day${isOutside ? ' outside' : ''}${isToday ? ' today' : ''}`;
-  const dayHeader = calWeekendOnly
-   ? `${cellDate.getDate()} ${cellDate.toLocaleDateString('it-IT', {month:'short'})}`
-   : `${cellDate.getDate()}`;
-  dayEl.innerHTML = `<div class="cal-day-num"><span>${dayHeader}</span></div>`;
 
-  const maxVisible = calWeekendOnly ? 5 : 3;
+  if (calWeek) {
+   const dowTxt = cellDate.toLocaleDateString('it-IT', {weekday:'short'}).replace('.', '');
+   const monTxt = cellDate.toLocaleDateString('it-IT', {month:'short'}).replace('.', '');
+   dayEl.innerHTML = `<div class="cal-week-label"><span class="cal-week-dow">${dowTxt}</span><span class="cal-week-num">${cellDate.getDate()}</span><span class="cal-week-mon">${monTxt}</span></div>`;
+   const evWrap = document.createElement('div');
+   evWrap.className = 'cal-week-events';
+   events.forEach(ev => {
+    const evEl = document.createElement('div');
+    evEl.className = `cal-ev ${ev.cls}`;
+    evEl.textContent = ev.pct ? `${ev.text} (${ev.pct})` : ev.text;
+    evWrap.appendChild(evEl);
+   });
+   if (!events.length) {
+    const empty = document.createElement('div');
+    empty.className = 'cal-week-empty';
+    empty.textContent = 'Nessun evento';
+    evWrap.appendChild(empty);
+   }
+   dayEl.appendChild(evWrap);
+   grid.appendChild(dayEl);
+   continue;
+  }
+
+  dayEl.innerHTML = `<div class="cal-day-num"><span>${cellDate.getDate()}</span></div>`;
+
+  if (calCompact) {
+   dayEl.setAttribute('role', 'button');
+   dayEl.tabIndex = 0;
+   const dotsEl = document.createElement('div');
+   dotsEl.className = 'cal-dots';
+   events.slice(0, 3).forEach(ev => {
+    const d = document.createElement('span');
+    d.className = `cal-dot ${ev.cls}`;
+    dotsEl.appendChild(d);
+   });
+   if (events.length > 3) {
+    const more = document.createElement('span');
+    more.className = 'cal-dots-more';
+    more.textContent = `+${events.length - 3}`;
+    dotsEl.appendChild(more);
+   }
+   dayEl.appendChild(dotsEl);
+   grid.appendChild(dayEl);
+   continue;
+  }
+
+  const maxVisible = 4;
   events.slice(0, maxVisible).forEach(ev => {
    const evEl = document.createElement('div');
    evEl.className = `cal-ev ${ev.cls}`;
    evEl.textContent = ev.text;
-   evEl.title = ev.text;
+   if (ev.pct) {
+    const pctEl = document.createElement('span');
+    pctEl.className = 'cal-pct';
+    pctEl.textContent = ` (${ev.pct})`;
+    evEl.appendChild(pctEl);
+   }
+   evEl.title = ev.pct ? `${ev.text} (${ev.pct})` : ev.text;
    dayEl.appendChild(evEl);
   });
   if (events.length > maxVisible) {
@@ -1343,6 +1489,94 @@ function renderCalendar(today, remainingGoalBooks, windowDaysPerBook, activeItem
 
   grid.appendChild(dayEl);
  }
+
+ // Pannello di dettaglio (solo vista compatta)
+ const detailEl = $('calDetail');
+ if (calCompact) {
+  if (!calEventsByDate.has(calSelectedISO)) {
+   calSelectedISO = calEventsByDate.has(today) ? today : '';
+  }
+  showCalDetail(calSelectedISO);
+ } else if (detailEl) {
+  detailEl.hidden = true;
+ }
+}
+
+function showCalDetail(iso){
+ const detailEl = $('calDetail');
+ const grid = $('calGrid');
+ if (!detailEl || !grid) return;
+ grid.querySelectorAll('.cal-day.selected').forEach(el => el.classList.remove('selected'));
+ detailEl.hidden = false;
+ detailEl.innerHTML = '';
+ if (!iso || !calEventsByDate.has(iso)) {
+  detailEl.innerHTML = '<div class="cal-detail-empty">Tocca un giorno per vedere i dettagli.</div>';
+  return;
+ }
+ const cell = grid.querySelector(`.cal-day[data-iso="${iso}"]`);
+ if (cell) cell.classList.add('selected');
+ const d = new Date(iso + 'T12:00:00');
+ const label = d.toLocaleDateString('it-IT', {weekday:'long', day:'numeric', month:'long'});
+ const title = document.createElement('div');
+ title.className = 'cal-detail-title';
+ title.textContent = label.charAt(0).toUpperCase() + label.slice(1);
+ detailEl.appendChild(title);
+ const events = calEventsByDate.get(iso);
+ if (!events.length) {
+  const empty = document.createElement('div');
+  empty.className = 'cal-detail-empty';
+  empty.textContent = 'Nessun evento in questo giorno.';
+  detailEl.appendChild(empty);
+  return;
+ }
+ events.forEach(ev => {
+  const evEl = document.createElement('div');
+  evEl.className = `cal-ev ${ev.cls}`;
+  evEl.textContent = ev.pct ? `${ev.text} (${ev.pct})` : ev.text;
+  detailEl.appendChild(evEl);
+ });
+}
+
+$('calGrid').addEventListener('click', (e) => {
+ if (calView !== 'compact') return;
+ const cell = e.target.closest('.cal-day');
+ if (!cell || !cell.dataset.iso) return;
+ calSelectedISO = cell.dataset.iso;
+ showCalDetail(calSelectedISO);
+});
+$('calGrid').addEventListener('keydown', (e) => {
+ if (calView !== 'compact' || (e.key !== 'Enter' && e.key !== ' ')) return;
+ const cell = e.target.closest('.cal-day');
+ if (!cell || !cell.dataset.iso) return;
+ e.preventDefault();
+ calSelectedISO = cell.dataset.iso;
+ showCalDetail(calSelectedISO);
+});
+
+function setCalView(view){
+ const prev = calView;
+ if (view === 'week' && prev !== 'week') {
+  let base;
+  if (calSelectedISO) {
+   base = new Date(calSelectedISO + 'T12:00:00');
+  } else {
+   const now = new Date();
+   base = (calCursor.getFullYear() === now.getFullYear() && calCursor.getMonth() === now.getMonth())
+    ? now
+    : new Date(calCursor.getFullYear(), calCursor.getMonth(), 1);
+  }
+  calWeekStart = mondayOf(base);
+ }
+ if (prev === 'week' && view !== 'week') {
+  const mid = new Date(calWeekStart.getFullYear(), calWeekStart.getMonth(), calWeekStart.getDate() + 3);
+  calCursor = new Date(mid.getFullYear(), mid.getMonth(), 1);
+ }
+ calView = view;
+ $('calViewCompactBtn').classList.toggle('active', view === 'compact');
+ $('calViewMonthBtn').classList.toggle('active', view === 'month');
+ $('calViewWeekBtn').classList.toggle('active', view === 'week');
+ $('calScroll').scrollLeft = 0;
+ render();
 }
 
 $('toggleCalBtn').addEventListener('click', () => {
@@ -1353,30 +1587,32 @@ $('toggleCalBtn').addEventListener('click', () => {
  if (calOpen) render();
 });
 $('calPrevBtn').addEventListener('click', () => {
- calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() - 1, 1);
+ if (calView === 'week') {
+  calWeekStart = new Date(calWeekStart.getFullYear(), calWeekStart.getMonth(), calWeekStart.getDate() - 7);
+ } else {
+  calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() - 1, 1);
+ }
  render();
 });
 $('calNextBtn').addEventListener('click', () => {
- calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + 1, 1);
+ if (calView === 'week') {
+  calWeekStart = new Date(calWeekStart.getFullYear(), calWeekStart.getMonth(), calWeekStart.getDate() + 7);
+ } else {
+  calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + 1, 1);
+ }
  render();
 });
 $('calTodayBtn').addEventListener('click', () => {
  const now = new Date();
  calCursor = new Date(now.getFullYear(), now.getMonth(), 1);
+ calWeekStart = mondayOf(now);
  render();
 });
-$('calViewMonthBtn').addEventListener('click', () => {
- calWeekendOnly = false;
- $('calViewMonthBtn').classList.add('active');
- $('calViewWeekendBtn').classList.remove('active');
- render();
-});
-$('calViewWeekendBtn').addEventListener('click', () => {
- calWeekendOnly = true;
- $('calViewWeekendBtn').classList.add('active');
- $('calViewMonthBtn').classList.remove('active');
- render();
-});
+$('calViewCompactBtn').addEventListener('click', () => setCalView('compact'));
+$('calViewMonthBtn').addEventListener('click', () => setCalView('month'));
+$('calViewWeekBtn').addEventListener('click', () => setCalView('week'));
+$('calViewCompactBtn').classList.toggle('active', calView === 'compact');
+$('calViewMonthBtn').classList.toggle('active', calView === 'month');
 
 $('newStart').value = '';
 render();
