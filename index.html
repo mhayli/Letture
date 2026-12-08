@@ -789,6 +789,13 @@ button.add-plus-btn:hover{background:var(--blue);color:#292b33}
   </div>
   <button class="primary" id="saveSyncCfg">Collega</button>
  </div>
+ <div class="sync-help" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+  <span>Oppure importa un file <code>lei-data.json</code> salvato sul PC per ripristinare i tuoi dati in locale:</span>
+  <label class="ghost" style="cursor:pointer;border:1px solid var(--line);padding:6px 10px;border-radius:8px;color:var(--lilac);font-weight:600">
+   Importa lei-data.json
+   <input type="file" id="importLeiFileInput" accept=".json,application/json" style="display:none">
+  </label>
+ </div>
  <div class="sync-help">
   1. Su GitHub vai su <b>Settings → Developer settings → Personal access tokens → Tokens (classic)</b> e crea un token selezionando solo la casella <b>gist</b>.<br>
   2. Incolla il token qui sopra e premi <b>Collega</b>: verrà creato un Gist segreto privato con i tuoi libri.<br>
@@ -1198,7 +1205,45 @@ function render(){
  $('badgeYearLabel').textContent = yr;
  const goal = Math.max(1, Number(state.goal) || 26);
  $('goal').value = goal;
- if (typeof syncGoalWidth === 'function') syncGoalWidth();
+ if (typeof syncGoalWidth === 'function') 
+function applyImportedLeiData(parsed){
+ if (!parsed || !Array.isArray(parsed.books)) return false;
+ state = {
+  year: Number(parsed.year) || currentYear(),
+  goal: Math.max(1, Number(parsed.goal) || 26),
+  books: parsed.books,
+  updatedAt: Number(parsed.updatedAt) || Date.now()
+ };
+ try {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  localStorage.setItem(LEI_REMOTE_CACHE_KEY, JSON.stringify(state));
+ } catch {}
+ render();
+ return true;
+}
+
+const importLeiInput = $('importLeiFileInput');
+if (importLeiInput) {
+ importLeiInput.addEventListener('change', async (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  try {
+   const text = await file.text();
+   const parsed = JSON.parse(text);
+   if (!applyImportedLeiData(parsed)) {
+    alert('Il file selezionato non contiene una struttura dati valida (manca l’elenco "books").');
+   } else {
+    $('syncPanel').classList.remove('open');
+   }
+  } catch {
+   alert('Impossibile leggere il file JSON selezionato.');
+  } finally {
+   e.target.value = '';
+  }
+ });
+}
+
+syncGoalWidth();
  $('goalBooksWord').textContent = goal === 1 ? 'libro' : 'libri';
 
  const totalDays = daysInYear(yr);
