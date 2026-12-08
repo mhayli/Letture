@@ -236,6 +236,36 @@ input[type=number] { -moz-appearance: textfield; }
 }
 .section{margin-bottom:16px}
 
+/* Selettore data personalizzato */
+.dp-backdrop{position:fixed;inset:0;z-index:200;display:none}
+.dp-backdrop.open{display:block}
+.dp{
+  position:fixed;width:min(320px,calc(100vw - 24px));padding:14px;
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  box-shadow:0 14px 40px rgba(0,0,0,.45);
+}
+.dp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.dp-title{font-weight:600;font-size:15px;color:var(--text)}
+.dp-head button.ghost{font-size:18px;line-height:1;padding:4px 12px}
+.dp-weekdays,.dp-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.dp-weekdays{margin-bottom:4px;text-align:center;font-size:11px;font-weight:600;color:var(--muted)}
+.dp-day{
+  height:38px;padding:0;justify-content:center;border-radius:10px;
+  background:var(--bg);border:1px solid var(--line);
+  color:var(--text);font-size:13.5px;font-weight:500;font-variant-numeric:tabular-nums;
+}
+.dp-day:hover{background:rgba(255,255,255,.07);color:var(--text)}
+.dp-day.outside{opacity:.42}
+.dp-day.today{border-color:var(--blue);color:var(--blue)}
+.dp-day.selected{background:var(--lilac);border-color:var(--lilac);color:#292b33;font-weight:700;opacity:1}
+.dp-day.selected:hover{background:var(--blue);color:#292b33}
+.dp-foot{display:flex;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+@media(max-width:840px){
+  .dp-backdrop.open{background:rgba(0,0,0,.55)}
+  .dp{left:50%;top:50%;transform:translate(-50%,-50%)}
+  .dp-day{height:42px}
+}
+
 /* Vista settimana: un giorno per riga */
 .cal-scroll-inner.is-week .cal-weekdays{display:none}
 .cal-grid.week-view{grid-template-columns:minmax(0,1fr);gap:6px}
@@ -284,7 +314,7 @@ button.auto-refresh-btn.active{
 .date-inline input[type=date]{width:100%;min-width:0}
 .cal-pick-wrap{
   position:relative;display:inline-flex;align-items:center;justify-content:center;
-  color:var(--text);padding:3px;border-radius:5px;line-height:1;flex-shrink:0;
+  color:var(--text);padding:5px;border:0;background:transparent;border-radius:6px;line-height:1;flex-shrink:0;
   cursor:pointer;transition:color .15s,background .15s;
 }
 .cal-pick-wrap:hover{
@@ -578,8 +608,8 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
  <div class="add-drawer" id="addDrawer">
   <div class="field"><label for="newTitle">Titolo del libro</label><input id="newTitle" type="text" placeholder="Cosa leggerai?"></div>
   <div class="field" style="min-width:68px"><label for="newSecPerPage">sec/pag</label><input id="newSecPerPage" type="number" min="1" max="600" value="19"></div>
-  <div class="field"><label for="newStart">Inizio</label><input id="newStart" type="date"></div>
-  <div class="field"><label for="newEnd">Fine (opzionale)</label><input id="newEnd" type="date"></div>
+  <div class="field"><label for="newStart">Inizio</label><div class="date-inline"><input id="newStart" type="date"><button type="button" class="cal-pick-wrap" data-add-picker="newStart" title="Scegli data di inizio" aria-label="Scegli data di inizio"></button></div></div>
+  <div class="field"><label for="newEnd">Fine (opzionale)</label><div class="date-inline"><input id="newEnd" type="date"><button type="button" class="cal-pick-wrap" data-add-picker="newEnd" title="Scegli data di fine" aria-label="Scegli data di fine"></button></div></div>
   <button class="primary" id="addBook">Salva</button>
  </div>
 
@@ -599,6 +629,22 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
 
 <div class="footer" id="footerNote">I dati restano salvati in questo browser (o sincronizzati su GitHub Gist se collegato).</div>
 </main>
+
+<div class="dp-backdrop" id="dpBackdrop">
+ <div class="dp" id="dp" role="dialog" aria-label="Scegli una data">
+  <div class="dp-head">
+   <button type="button" class="ghost" id="dpPrev" aria-label="Mese precedente">‹</button>
+   <span class="dp-title" id="dpTitle"></span>
+   <button type="button" class="ghost" id="dpNext" aria-label="Mese successivo">›</button>
+  </div>
+  <div class="dp-weekdays"><div>Lun</div><div>Mar</div><div>Mer</div><div>Gio</div><div>Ven</div><div>Sab</div><div>Dom</div></div>
+  <div class="dp-grid" id="dpGrid"></div>
+  <div class="dp-foot">
+   <button type="button" class="ghost" id="dpClear">Cancella</button>
+   <button type="button" class="ghost" id="dpToday">Oggi</button>
+  </div>
+ </div>
+</div>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -946,6 +992,7 @@ function render(){
 
   const row = document.createElement('div');
   row.className = `book ${isQueued ? 'queued' : ''}`;
+  row.dataset.idx = idx;
 
   const metaText = b.done
    ? ''
@@ -977,11 +1024,9 @@ function render(){
    ? `<button type="button" class="auto-refresh-btn ${hasOverriddenEnd ? 'active' : ''}" data-action="clear-end" title="${hasOverriddenEnd ? 'Ripristina data automatica' : 'Data già automatica'}" aria-label="Ripristina data automatica">${refreshIcon}</button>`
    : '';
 
-  const startCalPicker = `<span class="cal-pick-wrap" title="Scegli data di inizio" aria-label="Scegli data di inizio">${calWhiteIcon}<input type="date" data-picker="start" tabindex="-1" aria-hidden="true"></span>`;
+  const startCalPicker = `<button type="button" class="cal-pick-wrap" data-picker="start" tabindex="-1" title="Scegli data di inizio" aria-label="Scegli data di inizio">${calWhiteIcon}</button>`;
 
-  const endCalPicker = !b.done
-   ? `<span class="cal-pick-wrap" title="Scegli data di fine" aria-label="Scegli data di fine">${calWhiteIcon}<input type="date" data-picker="end" tabindex="-1" aria-hidden="true"></span>`
-   : '';
+  const endCalPicker = `<button type="button" class="cal-pick-wrap" data-picker="end" tabindex="-1" title="Scegli data di fine" aria-label="Scegli data di fine">${calWhiteIcon}</button>`;
 
   const secVal = Math.max(1, Number(b.secPerPage) || 19);
   const timerBtnHTML = !b.done
@@ -1082,18 +1127,15 @@ function render(){
     save();
    }
   };
-  startInput.addEventListener('change', e => handleStartChange(e.target.value));
-  startInput.addEventListener('input', e => {
-   if (e.target.value === '') handleStartChange('');
-  });
+  bindDateInput(startInput, () => b.start || '', handleStartChange);
 
-  const startPickerInput = row.querySelector('input[data-picker="start"]');
-  if (startPickerInput) {
-   startPickerInput.value = b.start || '';
-   startPickerInput.addEventListener('change', e => {
-    b.start = e.target.value || '';
-    save();
-   });
+  const startPickerBtn = row.querySelector('[data-picker="start"]');
+  if (startPickerBtn) {
+   startPickerBtn.addEventListener('click', () => openDatePicker({
+    anchor: startPickerBtn,
+    value: b.start || '',
+    onPick: handleStartChange
+   }));
   }
 
   const displayedEndISO = b.end || (b.done ? '' : (b.started && !b.noAutoEnd ? timing.effectiveEndISO : ''));
@@ -1116,18 +1158,15 @@ function render(){
    }
   };
 
-  endInput.addEventListener('change', e => setCustomEnd(e.target.value));
-  endInput.addEventListener('input', e => {
-   if (e.target.value === '') clearEndToEmpty();
-  });
+  bindDateInput(endInput, () => displayedEndISO, setCustomEnd);
 
-  const endPickerInput = row.querySelector('input[data-picker="end"]');
-  if (endPickerInput) {
-   endPickerInput.value = displayedEndISO;
-   endPickerInput.addEventListener('change', e => setCustomEnd(e.target.value));
-   endPickerInput.addEventListener('input', e => {
-    if (e.target.value === '') clearEndToEmpty();
-   });
+  const endPickerBtn = row.querySelector('[data-picker="end"]');
+  if (endPickerBtn) {
+   endPickerBtn.addEventListener('click', () => openDatePicker({
+    anchor: endPickerBtn,
+    value: displayedEndISO,
+    onPick: setCustomEnd
+   }));
   }
 
   const clearEndBtn = row.querySelector('[data-action="clear-end"]');
@@ -1613,6 +1652,145 @@ $('calViewMonthBtn').addEventListener('click', () => setCalView('month'));
 $('calViewWeekBtn').addEventListener('click', () => setCalView('week'));
 $('calViewCompactBtn').classList.toggle('active', calView === 'compact');
 $('calViewMonthBtn').classList.toggle('active', calView === 'month');
+
+/* Campi data digitati: si salva quando si esce dal campo (o con Invio),
+   non a ogni cifra, altrimenti il render() ricostruisce la riga e il campo perde il focus. */
+function bindDateInput(input, getStored, commit){
+ let dirty = false;
+ const flush = () => {
+  if (!dirty) return;
+  dirty = false;
+  const v = input.value;
+  if (v === '' && input.validity.badInput) { input.value = getStored(); return; }
+  if (v === getStored()) return;
+  commit(v);
+ };
+ input.addEventListener('input', () => { dirty = true; });
+ input.addEventListener('change', () => { dirty = true; });
+ input.addEventListener('blur', e => {
+  let refocus = null;
+  const rt = e.relatedTarget;
+  if (rt && rt.matches && rt.matches('input[data-field]')) {
+   const r = rt.closest('.book');
+   if (r) refocus = {idx: r.dataset.idx, field: rt.dataset.field};
+  }
+  // Chrome sposta il focus tra i segmenti (mese/giorno/anno): si salva solo se il campo è stato davvero lasciato
+  setTimeout(() => {
+   if (document.activeElement === input) return;
+   flush();
+   if (refocus) {
+    const el = document.querySelector(`.book[data-idx="${refocus.idx}"] input[data-field="${refocus.field}"]`);
+    if (el) el.focus();
+   }
+  }, 0);
+ });
+ input.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
+ });
+}
+
+/* Selettore data personalizzato (stesso stile della pagina) */
+const DP = {cursor:null, value:'', onPick:null, anchor:null, open:false};
+
+function openDatePicker({anchor, value, onPick}){
+ DP.anchor = anchor;
+ DP.value = value || '';
+ DP.onPick = onPick;
+ const base = DP.value ? new Date(DP.value + 'T12:00:00') : new Date();
+ DP.cursor = new Date(base.getFullYear(), base.getMonth(), 1);
+ $('dpBackdrop').classList.add('open');
+ DP.open = true;
+ renderDatePicker();
+ positionDatePicker();
+ const sel = $('dpGrid').querySelector('.selected') || $('dpGrid').querySelector('.today');
+ if (sel) sel.focus({preventScroll:true});
+}
+
+function closeDatePicker(){
+ $('dpBackdrop').classList.remove('open');
+ DP.open = false;
+ DP.onPick = null;
+ if (DP.anchor && document.contains(DP.anchor)) DP.anchor.focus({preventScroll:true});
+}
+
+function pickDate(iso){
+ const cb = DP.onPick;
+ closeDatePicker();
+ if (cb) cb(iso);
+}
+
+function renderDatePicker(){
+ const y = DP.cursor.getFullYear();
+ const m = DP.cursor.getMonth();
+ const title = new Date(y, m, 1).toLocaleDateString('it-IT', {month:'long', year:'numeric'});
+ $('dpTitle').textContent = title.charAt(0).toUpperCase() + title.slice(1);
+ const startOffset = (new Date(y, m, 1).getDay() + 6) % 7;
+ const today = todayISO();
+ const grid = $('dpGrid');
+ grid.innerHTML = '';
+ for (let i = 0; i < 42; i++) {
+  const d = new Date(y, m, 1 - startOffset + i);
+  const iso = toLocalISO(d);
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.dataset.iso = iso;
+  btn.className = 'dp-day'
+   + (d.getMonth() !== m ? ' outside' : '')
+   + (iso === today ? ' today' : '')
+   + (iso === DP.value ? ' selected' : '');
+  btn.textContent = d.getDate();
+  grid.appendChild(btn);
+ }
+}
+
+function positionDatePicker(){
+ const dp = $('dp');
+ if (window.matchMedia('(max-width:840px)').matches) {
+  dp.style.left = '';
+  dp.style.top = '';
+  return;
+ }
+ const r = DP.anchor.getBoundingClientRect();
+ const w = dp.offsetWidth, h = dp.offsetHeight;
+ const left = Math.min(Math.max(8, r.left), window.innerWidth - w - 8);
+ let top = r.bottom + 6;
+ if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 6);
+ dp.style.left = left + 'px';
+ dp.style.top = top + 'px';
+}
+
+$('dpGrid').addEventListener('click', e => {
+ const btn = e.target.closest('.dp-day');
+ if (btn) pickDate(btn.dataset.iso);
+});
+$('dpPrev').addEventListener('click', () => {
+ DP.cursor = new Date(DP.cursor.getFullYear(), DP.cursor.getMonth() - 1, 1);
+ renderDatePicker();
+});
+$('dpNext').addEventListener('click', () => {
+ DP.cursor = new Date(DP.cursor.getFullYear(), DP.cursor.getMonth() + 1, 1);
+ renderDatePicker();
+});
+$('dpToday').addEventListener('click', () => pickDate(todayISO()));
+$('dpClear').addEventListener('click', () => pickDate(''));
+$('dpBackdrop').addEventListener('click', e => {
+ if (e.target === $('dpBackdrop')) closeDatePicker();
+});
+document.addEventListener('keydown', e => {
+ if (DP.open && e.key === 'Escape') closeDatePicker();
+});
+window.addEventListener('resize', () => { if (DP.open) positionDatePicker(); });
+window.addEventListener('scroll', () => {
+ if (DP.open && !window.matchMedia('(max-width:840px)').matches) closeDatePicker();
+}, true);
+
+document.querySelectorAll('[data-add-picker]').forEach(btn => {
+ btn.innerHTML = calWhiteIcon;
+ btn.addEventListener('click', () => {
+  const input = $(btn.dataset.addPicker);
+  openDatePicker({anchor: btn, value: input.value, onPick: v => { input.value = v; }});
+ });
+});
 
 $('newStart').value = '';
 render();
