@@ -716,9 +716,6 @@ button.add-plus-btn:hover{background:var(--blue);color:#292b33}
   <button type="button" class="profile-btn" id="openProfileLei" title="Apri scheda statica 👩🏻‍🦰" aria-label="Profilo 👩🏻‍🦰">
    <span class="p-emoji">👩🏻‍🦰</span>
   </button>
-  <button type="button" class="profile-btn" id="openProfileLui" title="Apri scheda statica 🧔🏻‍♂️" aria-label="Profilo 🧔🏻‍♂️">
-   <span class="p-emoji">🧔🏻‍♂️</span>
-  </button>
   <span class="sync-pill" id="syncPill" style="display:none"><span class="sync-dot"></span><span id="syncText">Solo locale</span></span>
   <button class="ghost" id="syncNowBtn" title="Aggiorna ora da GitHub" style="display:none">↻</button>
   <button class="ghost" id="toggleSyncBtn" style="display:none">Sync GitHub</button>
@@ -2579,7 +2576,6 @@ function closeProfileModal(){
 }
 
 $('openProfileLei').addEventListener('click', () => openProfileModal('lei'));
-$('openProfileLui').addEventListener('click', () => openProfileModal('lui'));
 $('profCloseBtn').addEventListener('click', closeProfileModal);
 $('profModalBackdrop').addEventListener('click', e => {
  if (e.target === $('profModalBackdrop')) closeProfileModal();
