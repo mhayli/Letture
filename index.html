@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#292b33">
-<title>Letture</title>
+<title>Lista di lettura</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23333640'/%3E%3Crect x='14' y='11' width='9' height='42' rx='3' fill='%23c9b8ed'/%3E%3Cpath d='M22 11h24a4 4 0 0 1 4 4v34a4 4 0 0 1-4 4H22V11z' fill='%23ececf2'/%3E%3Cpath d='M39 11h6v17l-3-2.4-3 2.4V11z' fill='%23c9b8ed'/%3E%3Cline x1='28' y1='22' x2='36' y2='22' stroke='%23292b33' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='28' y1='30' x2='43' y2='30' stroke='%23292b33' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='28' y1='38' x2='40' y2='38' stroke='%23c9b8ed' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23333640'/%3E%3Crect x='14' y='11' width='9' height='42' rx='3' fill='%23c9b8ed'/%3E%3Cpath d='M22 11h24a4 4 0 0 1 4 4v34a4 4 0 0 1-4 4H22V11z' fill='%23ececf2'/%3E%3Cpath d='M39 11h6v17l-3-2.4-3 2.4V11z' fill='%23c9b8ed'/%3E%3Cline x1='28' y1='22' x2='36' y2='22' stroke='%23292b33' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='28' y1='30' x2='43' y2='30' stroke='%23292b33' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='28' y1='38' x2='40' y2='38' stroke='%23c9b8ed' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
@@ -469,7 +469,7 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
  .book-actions{grid-area:actions;align-self:start;justify-self:end;gap:0;flex-shrink:0}
  .book-dates-row{
   grid-area:dates;
-  display:flex !important;align-items:center;gap:10px;flex-wrap:wrap;
+  display:flex !important;align-items:flex-start;gap:10px;flex-wrap:wrap;
   min-width:0;max-width:100%;
  }
  .book-dates-row .field{min-width:0;max-width:100%;gap:2px}
@@ -480,17 +480,20 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
  .book-dates-row input[type=date]{font-size:11.5px;padding:2px 0;max-width:96px}
  .book-progress-cell{
   grid-area:progress;
-  display:flex !important;flex-direction:row;align-items:center;justify-content:flex-end;gap:8px;
+  display:flex !important;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;
   white-space:nowrap;flex-shrink:0;
  }
  .book-progress-cell::before{
   content:"% lettura";
   font-size:10.5px;color:var(--muted);line-height:1.1;
  }
+ .book-progress-cell .book-progress{
+  display:inline-flex;align-items:center;justify-content:flex-start;gap:12px;min-height:20px;
+ }
  .book-progress-cell .status.done{
   display:inline-flex;align-items:center;justify-content:center;
  }
- .book-progress input{width:44px;font-size:13px;padding:2px 0}
+ .book-progress input{width:38px;font-size:13px;padding:2px 0;text-align:left}
  .book-status-cell{
   grid-area:status;
   display:block !important;
@@ -578,7 +581,7 @@ button.add-plus-btn:hover{background:var(--blue);color:#292b33}
   .exact-page-preview .book-actions{grid-area:actions;align-self:start;justify-self:end}
   .exact-page-preview .book-dates-row{
     grid-area:dates;
-    display:flex !important;align-items:center;gap:10px;flex-wrap:wrap;
+    display:flex !important;align-items:flex-start;gap:10px;flex-wrap:wrap;
   }
   .exact-page-preview .book-dates-row .field{min-width:0;gap:2px}
   .exact-page-preview .book-dates-row .field::before{
@@ -588,12 +591,15 @@ button.add-plus-btn:hover{background:var(--blue);color:#292b33}
   .exact-page-preview .date-readonly{font-size:12px;padding:2px 0;min-height:20px}
   .exact-page-preview .book-progress-cell{
     grid-area:progress;
-    display:flex !important;flex-direction:row;align-items:center;justify-content:flex-end;gap:8px;
+    display:flex !important;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;
     white-space:nowrap;
   }
   .exact-page-preview .book-progress-cell::before{
     content:"% lettura";
     font-size:10.5px;color:var(--muted);line-height:1.1;
+  }
+  .exact-page-preview .book-progress-cell .book-progress{
+    display:inline-flex;align-items:center;justify-content:flex-start;gap:12px;min-height:20px;
   }
   .exact-page-preview .book-status-cell{
     grid-area:status;
@@ -704,7 +710,7 @@ button.add-plus-btn:hover{background:var(--blue);color:#292b33}
 <header>
  <h1 class="brand-title">
   <svg class="page-book-icon" width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M15 12a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v40a4 4 0 0 1-4 4H19a4 4 0 0 1-4-4V12z" fill="var(--lilac)" opacity="0.28"/><rect x="14" y="10" width="9" height="44" rx="3" fill="var(--lilac)"/><path d="M22 10h24a4 4 0 0 1 4 4v36a4 4 0 0 1-4 4H22V10z" fill="var(--text)"/><path d="M39 10h6v18l-3-2.5L39 28V10z" fill="var(--lilac)"/><line x1="28" y1="22" x2="36" y2="22" stroke="var(--bg)" stroke-width="3" stroke-linecap="round"/><line x1="28" y1="30" x2="43" y2="30" stroke="var(--bg)" stroke-width="3" stroke-linecap="round"/><line x1="28" y1="38" x2="40" y2="38" stroke="var(--lilac)" stroke-width="3" stroke-linecap="round"/></svg>
-  <span>Letture</span>
+  <span>Lista di lettura</span>
  </h1>
  <div class="profile-bar">
   <button type="button" class="profile-btn" id="openProfileLei" title="Apri scheda statica 👩🏻‍🦰" aria-label="Profilo 👩🏻‍🦰">
@@ -1284,7 +1290,7 @@ function render(){
 
   const progressCell = isQueued
    ? `<div><button class="start-btn" data-action="start">Inizia</button></div>`
-   : `<div class="book-progress"><input type="number" min="0" max="100" step="0.1" aria-label="% lettura"></div>${b.done ? `<span class="status done mob-inline-check" title="Completato">${checkIcon}</span>` : ''}`;
+   : `<div class="book-progress"><input type="number" min="0" max="100" step="0.1" aria-label="% lettura">${b.done ? `<span class="status done mob-inline-check" title="Completato">${checkIcon}</span>` : ''}</div>`;
 
   const statusCell = b.done
    ? `<div class="status done" title="Completato">${checkIcon}</div>`
