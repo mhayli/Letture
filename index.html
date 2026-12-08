@@ -97,7 +97,7 @@ input[type=number] { -moz-appearance: textfield; }
   display:inline-flex;
   align-items:baseline;
   justify-content:center;
-  gap:4px;
+  gap:3px;
   margin-top:2px;
 }
 .goal-badge-input{
@@ -108,9 +108,9 @@ input[type=number] { -moz-appearance: textfield; }
   background:transparent;
   border:0;
   border-radius:6px;
-  width:38px;
-  padding:1px 2px;
-  text-align:center;
+  width:2.2ch;
+  padding:1px 0;
+  text-align:right;
   outline:none;
   font-variant-numeric:tabular-nums;
   transition:background .15s,color .15s;
@@ -236,7 +236,8 @@ input[type=number] { -moz-appearance: textfield; }
 }
 .section{margin-bottom:16px}
 
-/* Selettore data personalizzato */
+/* Selettore date personalizzato (Inizio, Fine, Auto) */
+[hidden]{display:none !important}
 .dp-backdrop{position:fixed;inset:0;z-index:200;display:none}
 .dp-backdrop.open{display:block}
 .dp{
@@ -244,6 +245,16 @@ input[type=number] { -moz-appearance: textfield; }
   background:var(--panel);border:1px solid var(--line);border-radius:16px;
   box-shadow:0 14px 40px rgba(0,0,0,.45);
 }
+.dp-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.dp-tab{
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;
+  padding:7px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line);
+  color:var(--muted);font-size:11px;font-weight:500;text-align:left;min-width:0;
+}
+.dp-tab:hover{color:var(--muted);background:rgba(255,255,255,.04)}
+.dp-tab b{display:block;max-width:100%;font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dp-tab.active{border-color:var(--lilac);background:rgba(201,184,237,.08)}
+.dp-tab.dp-tab-end.active{border-color:var(--blue);background:rgba(169,216,232,.08)}
 .dp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .dp-title{font-weight:600;font-size:15px;color:var(--text)}
 .dp-head button.ghost{font-size:18px;line-height:1;padding:4px 12px}
@@ -257,9 +268,14 @@ input[type=number] { -moz-appearance: textfield; }
 .dp-day:hover{background:rgba(255,255,255,.07);color:var(--text)}
 .dp-day.outside{opacity:.42}
 .dp-day.today{border-color:var(--blue);color:var(--blue)}
-.dp-day.selected{background:var(--lilac);border-color:var(--lilac);color:#292b33;font-weight:700;opacity:1}
-.dp-day.selected:hover{background:var(--blue);color:#292b33}
-.dp-foot{display:flex;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.dp-day.in-range{background:rgba(201,184,237,.14);border-color:rgba(201,184,237,.28);color:var(--text)}
+.dp-day.is-start{background:var(--lilac);border-color:var(--lilac);color:#292b33;font-weight:700;opacity:1}
+.dp-day.is-end{background:var(--blue);border-color:var(--blue);color:#292b33;font-weight:700;opacity:1}
+.dp-day.is-start.is-end{box-shadow:inset 0 0 0 3px var(--blue)}
+.dp-day.is-start:hover,.dp-day.is-end:hover{color:#292b33;filter:brightness(1.08)}
+.dp-foot{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.dp-foot .dp-auto{gap:5px}
+.dp-foot .dp-auto.active{color:var(--blue);background:rgba(169,216,232,.14)}
 @media(max-width:840px){
   .dp-backdrop.open{background:rgba(0,0,0,.55)}
   .dp{left:50%;top:50%;transform:translate(-50%,-50%)}
@@ -363,6 +379,7 @@ button.icon-btn:hover{color:var(--rose);background:rgba(255,255,255,.04)}
   margin-top:14px;padding-top:14px;border-top:1px solid var(--line);
 }
 .add-drawer.open{display:grid}
+.list-actions{margin:6px 0 14px}
 
 .active-time{font-size:clamp(12.5px,0.2vw + 12px,13.5px);color:var(--lilac);font-weight:500;margin-top:4px}
 .title-line{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%}
@@ -416,7 +433,6 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
 .book-actions{display:flex;align-items:center;justify-content:flex-end;gap:2px}
 .queue-move{display:flex;flex-direction:column;line-height:1}
 .empty{color:var(--muted);font-size:13.5px;padding:10px 0}
-.footer{color:var(--muted);font-size:clamp(12.5px,0.2vw + 12px,13.5px);text-align:center;margin-top:24px}
 
 @media(max-width:840px){
  body,main{max-width:100%;overflow-x:clip}
@@ -602,14 +618,18 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
 <section class="section">
  <div class="section-head">
   <h2>La lista di lettura</h2>
-  <button class="primary" id="toggleAdd">+ Aggiungi libro</button>
+  <div class="cal-head-actions">
+   <button class="ghost" id="toggleListBtn" aria-expanded="true">Nascondi</button>
+  </div>
  </div>
 
+ <div id="listBody">
+ <div class="list-actions"><button class="primary" id="toggleAdd">+ Aggiungi libro</button></div>
  <div class="add-drawer" id="addDrawer">
   <div class="field"><label for="newTitle">Titolo del libro</label><input id="newTitle" type="text" placeholder="Cosa leggerai?"></div>
   <div class="field" style="min-width:68px"><label for="newSecPerPage">sec/pag</label><input id="newSecPerPage" type="number" min="1" max="600" value="19"></div>
-  <div class="field"><label for="newStart">Inizio</label><div class="date-inline"><input id="newStart" type="date"><button type="button" class="cal-pick-wrap" data-add-picker="newStart" title="Scegli data di inizio" aria-label="Scegli data di inizio"></button></div></div>
-  <div class="field"><label for="newEnd">Fine (opzionale)</label><div class="date-inline"><input id="newEnd" type="date"><button type="button" class="cal-pick-wrap" data-add-picker="newEnd" title="Scegli data di fine" aria-label="Scegli data di fine"></button></div></div>
+  <div class="field"><label for="newStart">Inizio</label><div class="date-inline"><input id="newStart" type="date"></div></div>
+  <div class="field"><label for="newEnd">Fine (opzionale)</label><div class="date-inline"><input id="newEnd" type="date"><button type="button" class="cal-pick-wrap" id="addPickDates" title="Scegli inizio e fine" aria-label="Scegli inizio e fine"></button></div></div>
   <button class="primary" id="addBook">Salva</button>
  </div>
 
@@ -625,13 +645,17 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
  <div class="book-list" id="books">
   <div class="empty">La tua lista è ancora vuota. Aggiungi il primo libro.</div>
  </div>
+ </div>
 </section>
 
-<div class="footer" id="footerNote">I dati restano salvati in questo browser (o sincronizzati su GitHub Gist se collegato).</div>
 </main>
 
 <div class="dp-backdrop" id="dpBackdrop">
- <div class="dp" id="dp" role="dialog" aria-label="Scegli una data">
+ <div class="dp" id="dp" role="dialog" aria-label="Scegli le date">
+  <div class="dp-tabs">
+   <button type="button" class="dp-tab" id="dpTabStart"><span>Inizio</span><b id="dpValStart"></b></button>
+   <button type="button" class="dp-tab dp-tab-end" id="dpTabEnd"><span>Fine</span><b id="dpValEnd"></b></button>
+  </div>
   <div class="dp-head">
    <button type="button" class="ghost" id="dpPrev" aria-label="Mese precedente">‹</button>
    <span class="dp-title" id="dpTitle"></span>
@@ -641,6 +665,7 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
   <div class="dp-grid" id="dpGrid"></div>
   <div class="dp-foot">
    <button type="button" class="ghost" id="dpClear">Cancella</button>
+   <button type="button" class="ghost dp-auto" id="dpAuto" title="Data di fine automatica" hidden></button>
    <button type="button" class="ghost" id="dpToday">Oggi</button>
   </div>
  </div>
@@ -838,6 +863,7 @@ function render(){
  $('badgeYearLabel').textContent = yr;
  const goal = Math.max(1, Number(state.goal) || 26);
  $('goal').value = goal;
+ if (typeof syncGoalWidth === 'function') syncGoalWidth();
  $('goalBooksWord').textContent = goal === 1 ? 'libro' : 'libri';
 
  const totalDays = daysInYear(yr);
@@ -1019,14 +1045,7 @@ function render(){
       </div>`
    : '';
 
-  const hasOverriddenEnd = Boolean((b.end || b.noAutoEnd) && !b.done);
-  const autoBtn = !b.done
-   ? `<button type="button" class="auto-refresh-btn ${hasOverriddenEnd ? 'active' : ''}" data-action="clear-end" title="${hasOverriddenEnd ? 'Ripristina data automatica' : 'Data già automatica'}" aria-label="Ripristina data automatica">${refreshIcon}</button>`
-   : '';
-
-  const startCalPicker = `<button type="button" class="cal-pick-wrap" data-picker="start" tabindex="-1" title="Scegli data di inizio" aria-label="Scegli data di inizio">${calWhiteIcon}</button>`;
-
-  const endCalPicker = `<button type="button" class="cal-pick-wrap" data-picker="end" tabindex="-1" title="Scegli data di fine" aria-label="Scegli data di fine">${calWhiteIcon}</button>`;
+  const datesPickerBtn = `<button type="button" class="cal-pick-wrap" data-picker="dates" tabindex="-1" title="Scegli inizio e fine" aria-label="Scegli inizio e fine">${calWhiteIcon}</button>`;
 
   const secVal = Math.max(1, Number(b.secPerPage) || 19);
   const timerBtnHTML = !b.done
@@ -1044,14 +1063,12 @@ function render(){
     <div class="field" data-mob-label="Inizio">
      <div class="date-inline">
       <input type="date" data-field="start" aria-label="Inizio">
-      ${startCalPicker}
      </div>
     </div>
     <div class="field" data-mob-label="Fine">
      <div class="end-inline">
       <input type="date" data-field="end" aria-label="Fine">
-      ${endCalPicker}
-      ${autoBtn}
+      ${datesPickerBtn}
      </div>
     </div>
    </div>
@@ -1129,14 +1146,6 @@ function render(){
   };
   bindDateInput(startInput, () => b.start || '', handleStartChange);
 
-  const startPickerBtn = row.querySelector('[data-picker="start"]');
-  if (startPickerBtn) {
-   startPickerBtn.addEventListener('click', () => openDatePicker({
-    anchor: startPickerBtn,
-    value: b.start || '',
-    onPick: handleStartChange
-   }));
-  }
 
   const displayedEndISO = b.end || (b.done ? '' : (b.started && !b.noAutoEnd ? timing.effectiveEndISO : ''));
   const endInput = row.querySelector('input[data-field="end"]');
@@ -1160,22 +1169,22 @@ function render(){
 
   bindDateInput(endInput, () => displayedEndISO, setCustomEnd);
 
-  const endPickerBtn = row.querySelector('[data-picker="end"]');
-  if (endPickerBtn) {
-   endPickerBtn.addEventListener('click', () => openDatePicker({
-    anchor: endPickerBtn,
-    value: displayedEndISO,
-    onPick: setCustomEnd
+  const liveEndISO = () => b.end || (b.done ? '' : (b.started && !b.noAutoEnd ? getBookTiming(b, todayISO(), windowDaysPerBook).effectiveEndISO : ''));
+  const datesBtn = row.querySelector('[data-picker="dates"]');
+  if (datesBtn) {
+   datesBtn.addEventListener('click', () => openDatePicker({
+    anchor: datesBtn,
+    tab: 'start',
+    getStart: () => b.start || '',
+    getEnd: liveEndISO,
+    endIsAuto: () => Boolean(!b.done && b.started && !b.end && !b.noAutoEnd),
+    setStart: handleStartChange,
+    setEnd: setCustomEnd,
+    auto: (b.done || !b.started) ? null : {
+     isActive: () => !(b.end || b.noAutoEnd),
+     apply: () => { b.end = ''; b.noAutoEnd = false; save(); }
+    }
    }));
-  }
-
-  const clearEndBtn = row.querySelector('[data-action="clear-end"]');
-  if (clearEndBtn) {
-   clearEndBtn.addEventListener('click', () => {
-    b.end = '';
-    b.noAutoEnd = false;
-    save();
-   });
   }
 
   const pctInput = row.querySelector('input[type="number"]');
@@ -1689,43 +1698,74 @@ function bindDateInput(input, getStored, commit){
  });
 }
 
-/* Selettore data personalizzato (stesso stile della pagina) */
-const DP = {cursor:null, value:'', onPick:null, anchor:null, open:false};
+/* Selettore date personalizzato: Inizio, Fine e Auto in un unico calendario */
+const DP = {cfg:null, tab:'start', cursor:null, anchor:null, open:false};
 
-function openDatePicker({anchor, value, onPick}){
- DP.anchor = anchor;
- DP.value = value || '';
- DP.onPick = onPick;
- const base = DP.value ? new Date(DP.value + 'T12:00:00') : new Date();
+function dpFmt(iso){
+ if (!iso) return '—';
+ const d = new Date(iso + 'T12:00:00');
+ const opts = {day:'numeric', month:'short'};
+ if (d.getFullYear() !== new Date().getFullYear()) opts.year = 'numeric';
+ return d.toLocaleDateString('it-IT', opts).replace('.', '');
+}
+
+function dpSetTab(tab){
+ DP.tab = tab;
+ const v = (tab === 'start' ? DP.cfg.getStart() : DP.cfg.getEnd()) || DP.cfg.getStart() || DP.cfg.getEnd();
+ const base = v ? new Date(v + 'T12:00:00') : new Date();
  DP.cursor = new Date(base.getFullYear(), base.getMonth(), 1);
+ renderDatePicker();
+}
+
+function openDatePicker(cfg){
+ DP.cfg = cfg;
+ DP.anchor = cfg.anchor;
+ $('dpAuto').hidden = !cfg.auto;
  $('dpBackdrop').classList.add('open');
  DP.open = true;
- renderDatePicker();
+ dpSetTab(cfg.tab || 'start');
  positionDatePicker();
- const sel = $('dpGrid').querySelector('.selected') || $('dpGrid').querySelector('.today');
- if (sel) sel.focus({preventScroll:true});
+ const f = $('dpGrid').querySelector('.is-start, .is-end, .today');
+ if (f) f.focus({preventScroll:true});
 }
 
 function closeDatePicker(){
  $('dpBackdrop').classList.remove('open');
  DP.open = false;
- DP.onPick = null;
+ DP.cfg = null;
  if (DP.anchor && document.contains(DP.anchor)) DP.anchor.focus({preventScroll:true});
 }
 
-function pickDate(iso){
- const cb = DP.onPick;
- closeDatePicker();
- if (cb) cb(iso);
+function dpPickDay(iso){
+ const cfg = DP.cfg;
+ if (!cfg) return;
+ if (DP.tab === 'start') {
+  cfg.setStart(iso);
+  dpSetTab('end');
+ } else {
+  closeDatePicker();
+  cfg.setEnd(iso);
+ }
 }
 
 function renderDatePicker(){
+ const cfg = DP.cfg;
+ if (!cfg) return;
+ const start = cfg.getStart() || '';
+ const end = cfg.getEnd() || '';
+ $('dpValStart').textContent = dpFmt(start);
+ $('dpValEnd').textContent = dpFmt(end) + (end && cfg.endIsAuto && cfg.endIsAuto() ? ' · auto' : '');
+ $('dpTabStart').classList.toggle('active', DP.tab === 'start');
+ $('dpTabEnd').classList.toggle('active', DP.tab === 'end');
+ $('dpAuto').classList.toggle('active', Boolean(cfg.auto && cfg.auto.isActive()));
+
  const y = DP.cursor.getFullYear();
  const m = DP.cursor.getMonth();
  const title = new Date(y, m, 1).toLocaleDateString('it-IT', {month:'long', year:'numeric'});
  $('dpTitle').textContent = title.charAt(0).toUpperCase() + title.slice(1);
  const startOffset = (new Date(y, m, 1).getDay() + 6) % 7;
  const today = todayISO();
+ const hasRange = Boolean(start && end && start <= end);
  const grid = $('dpGrid');
  grid.innerHTML = '';
  for (let i = 0; i < 42; i++) {
@@ -1737,7 +1777,9 @@ function renderDatePicker(){
   btn.className = 'dp-day'
    + (d.getMonth() !== m ? ' outside' : '')
    + (iso === today ? ' today' : '')
-   + (iso === DP.value ? ' selected' : '');
+   + (hasRange && iso > start && iso < end ? ' in-range' : '')
+   + (iso === start ? ' is-start' : '')
+   + (iso === end ? ' is-end' : '');
   btn.textContent = d.getDate();
   grid.appendChild(btn);
  }
@@ -1750,6 +1792,7 @@ function positionDatePicker(){
   dp.style.top = '';
   return;
  }
+ if (!DP.anchor || !document.contains(DP.anchor)) return;
  const r = DP.anchor.getBoundingClientRect();
  const w = dp.offsetWidth, h = dp.offsetHeight;
  const left = Math.min(Math.max(8, r.left), window.innerWidth - w - 8);
@@ -1761,8 +1804,10 @@ function positionDatePicker(){
 
 $('dpGrid').addEventListener('click', e => {
  const btn = e.target.closest('.dp-day');
- if (btn) pickDate(btn.dataset.iso);
+ if (btn) dpPickDay(btn.dataset.iso);
 });
+$('dpTabStart').addEventListener('click', () => { if (DP.cfg) dpSetTab('start'); });
+$('dpTabEnd').addEventListener('click', () => { if (DP.cfg) dpSetTab('end'); });
 $('dpPrev').addEventListener('click', () => {
  DP.cursor = new Date(DP.cursor.getFullYear(), DP.cursor.getMonth() - 1, 1);
  renderDatePicker();
@@ -1771,8 +1816,18 @@ $('dpNext').addEventListener('click', () => {
  DP.cursor = new Date(DP.cursor.getFullYear(), DP.cursor.getMonth() + 1, 1);
  renderDatePicker();
 });
-$('dpToday').addEventListener('click', () => pickDate(todayISO()));
-$('dpClear').addEventListener('click', () => pickDate(''));
+$('dpToday').addEventListener('click', () => dpPickDay(todayISO()));
+$('dpClear').addEventListener('click', () => {
+ if (!DP.cfg) return;
+ if (DP.tab === 'start') DP.cfg.setStart(''); else DP.cfg.setEnd('');
+ renderDatePicker();
+});
+$('dpAuto').innerHTML = refreshIcon + 'Auto';
+$('dpAuto').addEventListener('click', () => {
+ if (!DP.cfg || !DP.cfg.auto) return;
+ DP.cfg.auto.apply();
+ dpSetTab('end');
+});
 $('dpBackdrop').addEventListener('click', e => {
  if (e.target === $('dpBackdrop')) closeDatePicker();
 });
@@ -1784,16 +1839,38 @@ window.addEventListener('scroll', () => {
  if (DP.open && !window.matchMedia('(max-width:840px)').matches) closeDatePicker();
 }, true);
 
-document.querySelectorAll('[data-add-picker]').forEach(btn => {
- btn.innerHTML = calWhiteIcon;
- btn.addEventListener('click', () => {
-  const input = $(btn.dataset.addPicker);
-  openDatePicker({anchor: btn, value: input.value, onPick: v => { input.value = v; }});
- });
+const addPickBtn = $('addPickDates');
+addPickBtn.innerHTML = calWhiteIcon;
+addPickBtn.addEventListener('click', () => openDatePicker({
+ anchor: addPickBtn,
+ tab: 'start',
+ getStart: () => $('newStart').value,
+ getEnd: () => $('newEnd').value,
+ setStart: v => { $('newStart').value = v; },
+ setEnd: v => { $('newEnd').value = v; },
+ auto: null
+}));
+
+/* Mostra / nascondi la lista di lettura */
+let listOpen = true;
+$('toggleListBtn').addEventListener('click', () => {
+ listOpen = !listOpen;
+ $('listBody').hidden = !listOpen;
+ if (!listOpen) $('addDrawer').classList.remove('open');
+ $('toggleListBtn').setAttribute('aria-expanded', String(listOpen));
+ $('toggleListBtn').textContent = listOpen ? 'Nascondi' : 'Mostra';
 });
+
+/* Obiettivo "26 libri": il campo si adatta al numero, senza spazio vuoto */
+function syncGoalWidth(){
+ const el = $('goal');
+ el.style.width = `${Math.max(1, String(el.value || '').length) + 0.5}ch`;
+}
+$('goal').addEventListener('input', syncGoalWidth);
 
 $('newStart').value = '';
 render();
+syncGoalWidth();
 
 if (syncCfg.token && syncCfg.gistId) {
  setSyncStatus('ok', 'Sincronizzato');
