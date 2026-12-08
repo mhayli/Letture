@@ -900,7 +900,24 @@ const todayISO = () => { const d=new Date(); return new Date(d.getTime()-d.getTi
 const fmt = n => Number(n).toLocaleString('it-IT',{maximumFractionDigits:1});
 const fmt2 = n => Number(n).toLocaleString('it-IT',{maximumFractionDigits:2});
 const currentYear = () => Number(state && state.year) || 2026;
-const defaultState = () => ({year:2026,goal:26,books:[],updatedAt:0});
+const EMBEDDED_LEI_FALLBACK = {
+  year: 2026,
+  goal: 26,
+  updatedAt: 1765200000000,
+  books: [
+    {title: "Il nome della rosa", secPerPage: 19, start: "2026-11-18", end: "2026-12-12", progress: 64, started: true, done: false},
+    {title: "Orgoglio e pregiudizio", secPerPage: 19, start: "2026-10-01", end: "2026-10-16", progress: 100, started: true, done: true},
+    {title: "1984", secPerPage: 19, start: "2026-10-17", end: "2026-11-01", progress: 100, started: true, done: true},
+    {title: "Piccole donne", secPerPage: 19, start: "", end: "", progress: 0, started: false, done: false},
+    {title: "Fahrenheit 451", secPerPage: 19, start: "", end: "", progress: 0, started: false, done: false}
+  ]
+};
+const defaultState = () => ({
+  year: 2026,
+  goal: 26,
+  books: EMBEDDED_LEI_FALLBACK.books.map(b => ({...b})),
+  updatedAt: EMBEDDED_LEI_FALLBACK.updatedAt
+});
 
 const STORAGE_KEY = 'reading-companion-v1';
 const SYNC_KEY = 'reading-companion-gh-sync';
@@ -2519,18 +2536,19 @@ function openProfileModal(who){
 
  if (isLei) {
   const applyExactPage = (d) => {
-   if (d && Array.isArray(d.books) && d.books.length && (!state.books || !state.books.length)) {
+   const valid = (d && Array.isArray(d.books) && d.books.length) ? d : EMBEDDED_LEI_FALLBACK;
+   if (!state.books || !state.books.length) {
     state = {
-     year: d.year || state.year || 2026,
-     goal: d.goal || state.goal || 26,
-     books: d.books,
-     updatedAt: d.updatedAt || Date.now()
+     year: valid.year || 2026,
+     goal: valid.goal || 26,
+     books: valid.books.map(b => ({...b})),
+     updatedAt: valid.updatedAt || Date.now()
     };
     render();
    }
    $('profStaticSheet').innerHTML = buildMyExactPageHTML();
   };
-  applyExactPage((state && state.books && state.books.length) ? state : (remoteLeiState || state));
+  applyExactPage((state && state.books && state.books.length) ? state : (remoteLeiState || EMBEDDED_LEI_FALLBACK));
   fetchRemoteLeiStatic().then(fresh => {
    if (activeModalProfile === 'lei' && $('profModalBackdrop').classList.contains('open') && fresh) {
     applyExactPage(fresh);
