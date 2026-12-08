@@ -32,15 +32,19 @@ input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin
 input[type=number] { -moz-appearance: textfield; }
 
 .sync-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.sync-pill{
-  font-size:12px;color:var(--muted);background:var(--panel);
-  padding:6px 11px;border-radius:99px;display:inline-flex;align-items:center;gap:6px;
-  border:1px solid var(--line);
+.sr-only{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0;
 }
-.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
-.sync-pill.ok .sync-dot{background:var(--blue)}
-.sync-pill.err .sync-dot{background:var(--rose)}
-.sync-pill.busy .sync-dot{background:var(--lilac)}
+.sync-pill{
+  font-size:12px;color:var(--muted);background:transparent;
+  padding:4px 6px;border:0;display:inline-flex;align-items:center;justify-content:center;
+}
+.sync-pill.ok{color:var(--blue)}
+.sync-pill.err{color:var(--rose)}
+.sync-pill.busy{color:var(--lilac)}
+.sync-pill .world-slash{display:none}
+.sync-pill.local-only .world-slash{display:inline}
+#toggleSyncBtn{display:inline-flex;align-items:center;justify-content:center;padding:6px 8px}
 
 .top-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:18px;align-items:stretch}
 .metric,.section{background:var(--panel);border-radius:16px;padding:18px 20px}
@@ -541,12 +545,12 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
 
 .profile-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .profile-btn{
-  background:var(--panel);border:1px solid var(--line);border-radius:99px;
-  padding:5px 12px;font-size:15px;color:var(--text);font-weight:600;
+  background:transparent;border:0;border-radius:8px;
+  padding:4px 6px;font-size:15px;color:var(--text);font-weight:600;
   display:inline-flex;align-items:center;gap:6px;cursor:pointer;
-  transition:border-color .15s,background .15s,transform .1s;
+  transition:opacity .15s,transform .1s;
 }
-.profile-btn:hover{border-color:var(--lilac);background:rgba(201,184,237,.12);color:var(--text)}
+.profile-btn:hover{opacity:.82;color:var(--text)}
 .profile-btn:active{transform:scale(.97)}
 .profile-btn .p-emoji{font-size:18px;line-height:1}
 .profile-btn .p-name{font-size:12.5px;color:var(--muted);font-weight:550}
@@ -764,9 +768,8 @@ button.add-plus-btn:hover{background:var(--blue);color:#292b33}
   <button type="button" class="profile-btn" id="openProfileLei" title="Apri scheda statica 👩🏻‍🦰" aria-label="Profilo 👩🏻‍🦰">
    <span class="p-emoji">👩🏻‍🦰</span>
   </button>
-  <span class="sync-pill" id="syncPill" style="display:none"><span class="sync-dot"></span><span id="syncText">Solo locale</span></span>
-  <button class="ghost" id="syncNowBtn" title="Aggiorna ora da GitHub" style="display:none">↻</button>
-  <button class="ghost" id="toggleSyncBtn" style="display:none">Sync GitHub</button>
+  <span class="sync-pill local-only" id="syncPill" title="Solo locale" aria-label="Solo locale"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><line class="world-slash" x1="3" y1="3" x2="21" y2="21"/></svg><span id="syncText" class="sr-only">Solo locale</span></span>
+  <button class="ghost" id="toggleSyncBtn" title="Sync GitHub" aria-label="Sync GitHub"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></button>
  </div>
 </header>
 
@@ -992,9 +995,11 @@ let pushTimer = null;
 
 function setSyncStatus(mode, text){
  const pill = $('syncPill');
- pill.className = 'sync-pill' + (mode ? ' ' + mode : '');
+ const isLocal = !mode && (!text || /solo locale/i.test(text));
+ pill.className = 'sync-pill' + (mode ? ' ' + mode : '') + (isLocal ? ' local-only' : '');
  $('syncText').textContent = text;
- $('syncNowBtn').style.display = (syncCfg.token && syncCfg.gistId) ? 'inline-flex' : 'none';
+ pill.title = text;
+ pill.setAttribute('aria-label', text);
 }
 
 async function pullFromGist(quiet = false){
@@ -1726,7 +1731,6 @@ $('toggleSyncBtn').addEventListener('click', () => {
  $('syncPanel').classList.toggle('open');
 });
 $('closeSyncBtn').addEventListener('click', () => $('syncPanel').classList.remove('open'));
-$('syncNowBtn').addEventListener('click', () => pullFromGist(false));
 
 $('saveSyncCfg').addEventListener('click', async () => {
  syncCfg.token = $('ghToken').value.trim();
@@ -1774,9 +1778,19 @@ function addCalendarDaysISO(isoStr, n){
  return toLocalISO(d);
 }
 
-function getTargetPctOnDate(b, iso, defaultWindowDays){
+function getTargetPctOnDate(b, iso, defaultWindowDays, slotInfo = null){
  const startRef = b.start || todayISO();
  if (iso < startRef) return 0;
+ const spanDays = b.end
+  ? Math.max(1, dateDiff(startRef, b.end) + 1)
+  : (slotInfo && slotInfo.durationDays ? slotInfo.durationDays : Math.max(1, Math.round(defaultWindowDays)));
+ const dailyStep = 100 / Math.max(1, spanDays);
+ const currentPct = Number(b.progress || 0);
+ const todayIso = todayISO();
+ if (iso >= todayIso) {
+  const daysAhead = Math.max(1, dateDiff(todayIso, iso) + 1);
+  return Math.min(100, currentPct + dailyStep * daysAhead);
+ }
  const totalSpan = b.end
   ? Math.max(1, dateDiff(startRef, b.end) + 1)
   : Math.max(1, defaultWindowDays);
@@ -1890,7 +1904,7 @@ function renderCalendar(today, remainingGoalBooks, windowDaysPerBook, activeItem
     const activeMatch = activeItems.find(x => x.b === b);
     const effEnd = b.end || (activeMatch ? activeMatch.timing.effectiveEndISO : s);
     if ((s && effEnd && iso >= s && iso <= effEnd) || (s && iso === s)) {
-     const dayTargetPct = getTargetPctOnDate(b, iso, windowDaysPerBook);
+     const dayTargetPct = getTargetPctOnDate(b, iso, windowDaysPerBook, activeMatch ? activeMatch.timing : null);
      events.push({
       cls: 'reading',
       text: `▶ ${b.title}`,
