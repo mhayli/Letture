@@ -1276,8 +1276,10 @@ function render(){
     ? `Fine ${dueShort} · ${fmt(timing.spanDays)} gg`
     : `Entro il ${dueShort} · ~${fmt(timing.spanDays)} gg`;
 
+   const dailyStepPct = 100 / Math.max(1, timing.spanDays);
+   const arrivalTargetPct = Math.min(100, currentPct + dailyStepPct);
    const secPerPage = Math.max(1, Number(b.secPerPage) || 19);
-   const todayNeededPct = Math.max(0, timing.targetToday - currentPct);
+   const todayNeededPct = Math.max(0, arrivalTargetPct - currentPct);
    const todayMins = (todayNeededPct * PAGES_PER_PCT * secPerPage) / 60;
    const remainingPct = Math.max(0, 100 - currentPct);
    const remainingMins = (remainingPct * PAGES_PER_PCT * secPerPage) / 60;
@@ -1287,7 +1289,7 @@ function render(){
    item.innerHTML = `
     <div class="active-top">
      <div class="active-title"></div>
-     <div class="active-pct">Oggi ${fmt(timing.targetToday)}% <span class="active-pct-inline">· sei a <input type="number" class="active-pct-input" min="0" max="100" step="0.1" aria-label="Percentuale di lettura"><span>%</span></span></div>
+     <div class="active-pct"><span class="active-pct-inline">Da <input type="number" class="active-pct-input" min="0" max="100" step="0.1" aria-label="Percentuale di lettura"><span>%</span></span> a ${fmt(arrivalTargetPct)}%</div>
     </div>
     <div class="active-time">Oggi ${formatMinutesLabel(todayMins)}, Mancano ${formatMinutesLabel(remainingMins)}</div>
     <div class="active-sub">
@@ -1384,7 +1386,7 @@ function render(){
    ? `<div class="status done" title="Completato">${checkIcon}</div>`
    : isQueued
      ? `<span class="badge-queued">Da leggere</span>`
-     : `<div class="status ${gap < -5 ? 'late' : ''}">${gap >= -5 ? 'In linea' : 'Da recuperare'}</div><div class="book-meta">Oggi: ${fmt(timing.targetToday)}%</div>`;
+     : `<div class="status ${gap < -5 ? 'late' : ''}">${gap >= -5 ? 'In linea' : 'Da recuperare'}</div><div class="book-meta">Arrivo: ${fmt(Math.min(100, Number(b.progress || 0) + (100 / Math.max(1, timing.spanDays))))}%</div>`;
 
   const reorderControls = isQueued
    ? `<div class="queue-move">
