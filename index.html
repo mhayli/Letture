@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#292b33">
-<title>Reading Challenge</title>
+<title>Lista di lettura</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23333640'/%3E%3Crect x='14' y='11' width='9' height='42' rx='3' fill='%23c9b8ed'/%3E%3Cpath d='M22 11h24a4 4 0 0 1 4 4v34a4 4 0 0 1-4 4H22V11z' fill='%23ececf2'/%3E%3Cpath d='M39 11h6v17l-3-2.4-3 2.4V11z' fill='%23c9b8ed'/%3E%3Cline x1='28' y1='22' x2='36' y2='22' stroke='%23292b33' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='28' y1='30' x2='43' y2='30' stroke='%23292b33' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='28' y1='38' x2='40' y2='38' stroke='%23c9b8ed' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23333640'/%3E%3Crect x='14' y='11' width='9' height='42' rx='3' fill='%23c9b8ed'/%3E%3Cpath d='M22 11h24a4 4 0 0 1 4 4v34a4 4 0 0 1-4 4H22V11z' fill='%23ececf2'/%3E%3Cpath d='M39 11h6v17l-3-2.4-3 2.4V11z' fill='%23c9b8ed'/%3E%3Cline x1='28' y1='22' x2='36' y2='22' stroke='%23292b33' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='28' y1='30' x2='43' y2='30' stroke='%23292b33' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='28' y1='38' x2='40' y2='38' stroke='%23c9b8ed' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
@@ -353,6 +353,14 @@ button.primary{background:var(--lilac);color:#292b33;padding:7px 13px;border-rad
 button.primary:hover{background:var(--blue)}
 button.ghost{color:var(--muted);font-size:12.5px;padding:5px 8px;border-radius:7px}
 button.ghost:hover{color:var(--text);background:rgba(255,255,255,.04)}
+button.eye-toggle-btn{padding:6px 8px;justify-content:center}
+button.edit-mode-btn{padding:6px 8px;justify-content:center;border:1px solid transparent;transition:color .15s,background .15s,border-color .15s}
+button.edit-mode-btn.active{color:var(--lilac);background:rgba(201,184,237,.14);border-color:rgba(201,184,237,.35)}
+.date-readonly{font-size:13px;color:var(--text);padding:4px 6px;font-variant-numeric:tabular-nums;min-height:27px;display:inline-flex;align-items:center}
+.date-readonly.empty-date{color:var(--muted)}
+@media(max-width:840px){
+ .date-readonly{font-size:11.5px;padding:2px 0;min-height:20px}
+}
 button.start-btn{
   background:rgba(169,216,232,.14);color:var(--blue);
   font-size:12px;font-weight:600;padding:4px 9px;border-radius:7px;
@@ -491,6 +499,194 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
  .add-drawer.open{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  .add-drawer .primary{grid-column:1/-1;justify-self:start}
 }
+
+.profile-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.profile-btn{
+  background:var(--panel);border:1px solid var(--line);border-radius:99px;
+  padding:5px 12px;font-size:15px;color:var(--text);font-weight:600;
+  display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+  transition:border-color .15s,background .15s,transform .1s;
+}
+.profile-btn:hover{border-color:var(--lilac);background:rgba(201,184,237,.12);color:var(--text)}
+.profile-btn:active{transform:scale(.97)}
+.profile-btn .p-emoji{font-size:18px;line-height:1}
+.profile-btn .p-name{font-size:12.5px;color:var(--muted);font-weight:550}
+
+.list-title-group{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}
+button.add-plus-btn{
+  background:var(--lilac);color:#292b33;
+  width:28px;height:28px;padding:0;border-radius:8px;
+  font-size:19px;font-weight:700;line-height:1;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+button.add-plus-btn:hover{background:var(--blue);color:#292b33}
+
+/* Modale Scheda Statica Profilo: sovrapposta a tutta la dimensione dello schermo */
+.prof-modal-backdrop{
+  position:fixed;inset:0;width:100vw;height:100dvh;z-index:300;
+  background:var(--panel);
+  display:none;flex-direction:column;
+}
+.prof-modal-backdrop.open{display:flex}
+.prof-modal{
+  width:100%;height:100dvh;max-width:none;max-height:none;
+  overflow-y:auto;overflow-x:hidden;
+  background:var(--panel);border:2px solid var(--lilac);border-radius:0;
+  padding:20px 24px 48px;box-shadow:none;
+  display:block;
+}
+.prof-modal-head{margin-bottom:14px}
+.exact-page-preview{
+  container-type:inline-size;
+  background:var(--bg);
+  border-radius:14px;
+  padding:14px;
+  border:1px solid var(--line);
+  width:100%;
+  overflow:visible;
+}
+.exact-page-preview main{
+  max-width:980px !important;
+  margin:0 auto !important;
+  padding:16px 12px 32px !important;
+}
+/* Forza layout compatto e allineato quando la modale è ampia (es. > 840px) */
+@container (max-width: 840px){
+  .exact-page-preview .top-grid{grid-template-columns:minmax(0,1fr) !important}
+  .exact-page-preview .challenge-split{grid-template-columns:116px minmax(0,1fr) !important;gap:11px !important}
+  .exact-page-preview .table-header{display:none !important}
+  .exact-page-preview .book{
+    grid-template-columns:minmax(0,1fr) auto !important;
+    grid-template-areas:
+      "title actions"
+      "dates progress"
+      "status status" !important;
+    gap:8px !important;
+    padding:11px 12px !important;
+  }
+  .exact-page-preview .book-title-wrap{grid-area:title;min-width:0;overflow:hidden}
+  .exact-page-preview .book-actions{grid-area:actions;align-self:start;justify-self:end}
+  .exact-page-preview .book-dates-row{
+    grid-area:dates;
+    display:flex !important;align-items:center;gap:10px;flex-wrap:wrap;
+  }
+  .exact-page-preview .book-dates-row .field{min-width:0;gap:2px}
+  .exact-page-preview .book-dates-row .field::before{
+    content:attr(data-mob-label);
+    font-size:10.5px;color:var(--muted);line-height:1.1;
+  }
+  .exact-page-preview .date-readonly{font-size:12px;padding:2px 0;min-height:20px}
+  .exact-page-preview .book-progress-cell{
+    grid-area:progress;
+    display:flex !important;flex-direction:column;align-items:flex-end;justify-content:center;gap:2px;
+    white-space:nowrap;
+  }
+  .exact-page-preview .book-progress-cell::before{
+    content:"% lettura";
+    font-size:10.5px;color:var(--muted);line-height:1.1;
+  }
+  .exact-page-preview .book-status-cell{
+    grid-area:status;
+    display:block !important;
+    padding-top:4px;
+  }
+  .exact-page-preview .book-status-cell .status-group{
+    display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;width:100%;
+  }
+}
+.prof-modal-head{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding-bottom:12px;border-bottom:1px solid var(--line);flex-wrap:wrap;
+}
+.prof-modal-title{
+  display:inline-flex;align-items:center;gap:10px;font-size:19px;font-weight:650;margin:0;
+}
+.prof-modal-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.static-sheet{
+  background:var(--bg);border:1px solid var(--line);border-radius:14px;
+  padding:0;display:flex;flex-direction:column;gap:0;overflow:hidden;
+}
+.static-kpis{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
+}
+.static-kpi{
+  background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:10px 12px;
+}
+.static-kpi-lbl{font-size:11.5px;color:var(--muted)}
+.static-kpi-val{font-size:17px;font-weight:700;color:var(--text);margin-top:2px}
+.static-group-title{
+  font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;
+  color:var(--lilac);margin-bottom:6px;
+}
+.static-list{display:flex;flex-direction:column;gap:7px}
+.static-row{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:8px 11px;border-radius:9px;background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.04);font-size:13.5px;
+}
+.static-row-title{font-weight:600;color:var(--text)}
+.static-row-meta{font-size:12px;color:var(--muted)}
+.static-badge{
+  font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;
+  background:rgba(169,216,232,.15);color:var(--blue);white-space:nowrap;
+}
+.static-badge.done{background:rgba(201,184,237,.18);color:var(--lilac)}
+.static-badge.queue{background:rgba(255,255,255,.06);color:var(--muted)}
+.prof-share-note{
+  font-size:12px;color:var(--muted);line-height:1.45;
+  background:rgba(255,255,255,.025);padding:10px 12px;border-radius:10px;
+}
+@media(max-width:640px){
+  .static-kpis{grid-template-columns:1fr}
+  .prof-modal{padding:16px}
+}
+
+
+/* Frecce di scorrimento raffinate senza barra né sfondo */
+* {
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+  background: transparent;
+}
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-track-piece,
+*::-webkit-scrollbar-thumb,
+*::-webkit-scrollbar-corner {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+*::-webkit-scrollbar-button:single-button {
+  display: block;
+  width: 14px;
+  height: 14px;
+  background-color: transparent !important;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 9px 9px;
+  opacity: 0.9;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+*::-webkit-scrollbar-button:single-button:vertical:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 2.2L1.8 9.2h8.4L6 2.2z' fill='%23181a20' stroke='%23181a20' stroke-width='0.8' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+*::-webkit-scrollbar-button:single-button:vertical:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1.8 2.8h8.4L6 9.8 1.8 2.8z' fill='%23181a20' stroke='%23181a20' stroke-width='0.8' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+*::-webkit-scrollbar-button:single-button:horizontal:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.2 6l7-4.2v8.4L2.2 6z' fill='%23181a20' stroke='%23181a20' stroke-width='0.8' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+*::-webkit-scrollbar-button:single-button:horizontal:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.8 1.8v8.4L9.8 6 2.8 1.8z' fill='%23181a20' stroke='%23181a20' stroke-width='0.8' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+*::-webkit-scrollbar-button:single-button:hover {
+  opacity: 1;
+  filter: brightness(1.55);
+}
+
 </style>
 </head>
 <body>
@@ -500,10 +696,16 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
   <svg class="page-book-icon" width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M15 12a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v40a4 4 0 0 1-4 4H19a4 4 0 0 1-4-4V12z" fill="var(--lilac)" opacity="0.28"/><rect x="14" y="10" width="9" height="44" rx="3" fill="var(--lilac)"/><path d="M22 10h24a4 4 0 0 1 4 4v36a4 4 0 0 1-4 4H22V10z" fill="var(--text)"/><path d="M39 10h6v18l-3-2.5L39 28V10z" fill="var(--lilac)"/><line x1="28" y1="22" x2="36" y2="22" stroke="var(--bg)" stroke-width="3" stroke-linecap="round"/><line x1="28" y1="30" x2="43" y2="30" stroke="var(--bg)" stroke-width="3" stroke-linecap="round"/><line x1="28" y1="38" x2="40" y2="38" stroke="var(--lilac)" stroke-width="3" stroke-linecap="round"/></svg>
   <span>Lista di lettura</span>
  </h1>
- <div class="sync-bar">
-  <span class="sync-pill" id="syncPill"><span class="sync-dot"></span><span id="syncText">Solo locale</span></span>
+ <div class="profile-bar">
+  <button type="button" class="profile-btn" id="openProfileLei" title="Apri scheda statica 👩🏻‍🦰" aria-label="Profilo 👩🏻‍🦰">
+   <span class="p-emoji">👩🏻‍🦰</span>
+  </button>
+  <button type="button" class="profile-btn" id="openProfileLui" title="Apri scheda statica 🧔🏻‍♂️" aria-label="Profilo 🧔🏻‍♂️">
+   <span class="p-emoji">🧔🏻‍♂️</span>
+  </button>
+  <span class="sync-pill" id="syncPill" style="display:none"><span class="sync-dot"></span><span id="syncText">Solo locale</span></span>
   <button class="ghost" id="syncNowBtn" title="Aggiorna ora da GitHub" style="display:none">↻</button>
-  <button class="ghost" id="toggleSyncBtn">Sync GitHub</button>
+  <button class="ghost" id="toggleSyncBtn" style="display:none">Sync GitHub</button>
  </div>
 </header>
 
@@ -515,7 +717,7 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
  <div class="sync-grid">
   <div class="field">
    <label for="ghToken">GitHub Personal Access Token (permesso: <code>gist</code>)</label>
-   <input id="ghToken" type="password" placeholder="ghp_... oppure github_pat_..." autocomplete="off">
+   <input id="ghToken" type="text" placeholder="ghp_... oppure github_pat_..." autocomplete="one-time-code" spellcheck="false" autocapitalize="off" autocorrect="off" data-lpignore="true" data-form-type="other" style="-webkit-text-security:disc">
   </div>
   <div class="field">
    <label for="ghGistId">Gist ID (lascia vuoto la prima volta)</label>
@@ -581,7 +783,7 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
  <div class="section-head">
   <h2>Calendario</h2>
   <div class="cal-head-actions">
-   <button class="ghost" id="toggleCalBtn" aria-expanded="false">Mostra</button>
+   <button class="ghost eye-toggle-btn" id="toggleCalBtn" aria-expanded="false" title="Mostra calendario" aria-label="Mostra calendario"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
   </div>
  </div>
  <div class="cal-drawer" id="calDrawer">
@@ -617,14 +819,17 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
 
 <section class="section">
  <div class="section-head">
-  <h2>La lista di lettura</h2>
+  <div class="list-title-group">
+   <h2>La lista di lettura</h2>
+   <button type="button" class="add-plus-btn" id="toggleAdd" title="Aggiungi libro" aria-label="Aggiungi libro">+</button>
+  </div>
   <div class="cal-head-actions">
-   <button class="ghost" id="toggleListBtn" aria-expanded="true">Nascondi</button>
+   <button class="ghost edit-mode-btn" id="toggleEditListBtn" aria-pressed="false" title="Modalità modifica" aria-label="Modalità modifica"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+   <button class="ghost eye-toggle-btn" id="toggleListBtn" aria-expanded="true" title="Nascondi lista" aria-label="Nascondi lista"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
   </div>
  </div>
 
  <div id="listBody">
- <div class="list-actions"><button class="primary" id="toggleAdd">+ Aggiungi libro</button></div>
  <div class="add-drawer" id="addDrawer">
   <div class="field"><label for="newTitle">Titolo del libro</label><input id="newTitle" type="text" placeholder="Cosa leggerai?"></div>
   <div class="field" style="min-width:68px"><label for="newSecPerPage">sec/pag</label><input id="newSecPerPage" type="number" min="1" max="600" value="19"></div>
@@ -649,6 +854,24 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
 </section>
 
 </main>
+
+
+<div class="prof-modal-backdrop" id="profModalBackdrop">
+ <div class="prof-modal" role="dialog" aria-modal="true" aria-labelledby="profModalTitle">
+  <div class="prof-modal-head">
+   <h3 class="prof-modal-title" id="profModalTitle">Scheda lettura</h3>
+   <div class="prof-modal-actions">
+    <button type="button" class="primary" id="profShareLinkBtn">Copia link condivisibile</button>
+    <button type="button" class="ghost" id="profDownloadHtmlBtn">Scarica HTML statico</button>
+    <button type="button" class="ghost" id="profCloseBtn">Chiudi</button>
+   </div>
+  </div>
+  <div class="static-sheet" id="profStaticSheet"></div>
+  <div class="prof-share-note" id="profShareNote">
+   Premi <b>Copia link condivisibile</b> e invialo al tuo compagno: aprendo il link vedrà subito questa scheda statica senza bisogno di alcun database.
+  </div>
+ </div>
+</div>
 
 <div class="dp-backdrop" id="dpBackdrop">
  <div class="dp" id="dp" role="dialog" aria-label="Scegli le date">
@@ -692,6 +915,10 @@ try {
 } catch {
  state = defaultState();
 }
+
+const PUBLIC_GIST_ID = 'b7f6e5d4c3b2a10987654321fedcba09'; // opzionale se configurato
+const LEI_STATIC_FILENAME = 'lei-static-list.json';
+const LEI_REMOTE_CACHE_KEY = 'reading-companion-lei-remote-v1';
 
 let syncCfg;
 try {
@@ -751,11 +978,20 @@ async function pushToGist(){
  if (!syncCfg.token) return;
  setSyncStatus('busy', 'Salvo su GitHub...');
  try {
+  const staticSnapshot = {
+   year: state.year || new Date().getFullYear(),
+   goal: state.goal || 26,
+   books: Array.isArray(state.books) ? state.books : [],
+   updatedAt: state.updatedAt || Date.now()
+  };
   const payload = {
    description: 'Reading Challenge - Dati letture',
    files: {
     [GIST_FILENAME]: {
      content: JSON.stringify(state, null, 2)
+    },
+    [LEI_STATIC_FILENAME]: {
+     content: JSON.stringify(staticSnapshot, null, 2)
     }
    }
   };
@@ -818,10 +1054,18 @@ function formatShortDate(isoStr){
  return d.toLocaleDateString('it-IT', {day:'2-digit', month:'2-digit'});
 }
 
+let listEditMode = false;
+function formatDisplayDate(iso){
+ if (!iso) return '—';
+ const [y, m, d] = iso.split('-');
+ return (d && m && y) ? `${d}/${m}/${y}` : iso;
+}
 const trashIcon = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`;
 const checkIcon = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="Completato"><polyline points="20 6 9 17 4 12"/></svg>`;
 const calWhiteIcon = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`;
 const refreshIcon = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>`;
+const eyeOpenIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+const eyeOffIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
 const stopwatchIcon = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="10" y1="2" x2="14" y2="2"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="18" y1="7" x2="20" y2="5"/></svg>`;
 
 const PAGES_PER_PCT = 3; // 300 pagine standard su telefono = 3 pagine ogni 1%
@@ -1045,16 +1289,32 @@ function render(){
       </div>`
    : '';
 
-  const datesPickerBtn = `<button type="button" class="cal-pick-wrap" data-picker="dates" tabindex="-1" title="Scegli inizio e fine" aria-label="Scegli inizio e fine">${calWhiteIcon}</button>`;
+  const displayedEndISO = b.end || (b.done ? '' : (b.started && !b.noAutoEnd ? timing.effectiveEndISO : ''));
+  const datesPickerBtn = listEditMode
+   ? `<button type="button" class="cal-pick-wrap" data-picker="dates" tabindex="-1" title="Scegli inizio e fine" aria-label="Scegli inizio e fine">${calWhiteIcon}</button>`
+   : '';
 
   const secVal = Math.max(1, Number(b.secPerPage) || 19);
-  const timerBtnHTML = !b.done
+  const timerBtnHTML = (listEditMode && !b.done)
    ? `<button type="button" class="timer-btn" data-action="edit-timer" title="Secondi per pagina (${secVal}s/pag) — clicca per modificare" aria-label="Modifica secondi per pagina">${stopwatchIcon}</button>`
    : '';
+
+  const startFieldHTML = listEditMode
+   ? `<input type="date" data-field="start" aria-label="Inizio">`
+   : `<span class="date-readonly ${b.start ? '' : 'empty-date'}">${formatDisplayDate(b.start)}</span>`;
+
+  const endFieldHTML = listEditMode
+   ? `<input type="date" data-field="end" aria-label="Fine">${datesPickerBtn}`
+   : `<span class="date-readonly ${displayedEndISO ? '' : 'empty-date'}">${formatDisplayDate(displayedEndISO)}</span>`;
+
+  const deleteBtnHTML = listEditMode
+   ? `<button class="icon-btn" data-action="delete" title="Elimina libro" aria-label="Elimina libro">${trashIcon}</button>`
+   : '';
+
   row.innerHTML = `
    <div class="book-title-wrap">
     <div class="title-line">
-     <div class="book-title" title="Clicca per modificare il titolo"></div>
+     <div class="book-title" ${listEditMode ? 'title="Clicca per modificare il titolo"' : 'style="cursor:default"'}></div>
      ${timerBtnHTML}
     </div>
     ${metaText ? `<div class="book-meta">${metaText}</div>` : ''}
@@ -1062,13 +1322,12 @@ function render(){
    <div class="book-dates-row">
     <div class="field" data-mob-label="Inizio">
      <div class="date-inline">
-      <input type="date" data-field="start" aria-label="Inizio">
+      ${startFieldHTML}
      </div>
     </div>
     <div class="field" data-mob-label="Fine">
      <div class="end-inline">
-      <input type="date" data-field="end" aria-label="Fine">
-      ${datesPickerBtn}
+      ${endFieldHTML}
      </div>
     </div>
    </div>
@@ -1076,7 +1335,7 @@ function render(){
    <div class="book-status-cell"><div class="status-group">${statusCell}</div></div>
    <div class="book-actions">
     ${reorderControls}
-    <button class="icon-btn" data-action="delete" title="Elimina libro" aria-label="Elimina libro">${trashIcon}</button>
+    ${deleteBtnHTML}
    </div>
   `;
 
@@ -1084,29 +1343,31 @@ function render(){
   const titleEl = row.querySelector('.book-title');
   titleEl.textContent = b.title;
 
-  titleEl.addEventListener('click', () => {
-   const input = document.createElement('input');
-   input.type = 'text';
-   input.className = 'book-title-input';
-   input.value = b.title;
-   titleLine.replaceChild(input, titleEl);
-   input.focus();
-   input.select();
+  if (listEditMode) {
+   titleEl.addEventListener('click', () => {
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'book-title-input';
+    input.value = b.title;
+    titleLine.replaceChild(input, titleEl);
+    input.focus();
+    input.select();
 
-   let savedEdit = false;
-   const commitEdit = () => {
-    if (savedEdit) return;
-    savedEdit = true;
-    const val = input.value.trim();
-    if (val) b.title = val;
-    save();
-   };
-   input.addEventListener('blur', commitEdit);
-   input.addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); commitEdit(); }
-    if (e.key === 'Escape') { savedEdit = true; render(); }
+    let savedEdit = false;
+    const commitEdit = () => {
+     if (savedEdit) return;
+     savedEdit = true;
+     const val = input.value.trim();
+     if (val) b.title = val;
+     save();
+    };
+    input.addEventListener('blur', commitEdit);
+    input.addEventListener('keydown', e => {
+     if (e.key === 'Enter') { e.preventDefault(); commitEdit(); }
+     if (e.key === 'Escape') { savedEdit = true; render(); }
+    });
    });
-  });
+  }
 
   const timerBtn = row.querySelector('[data-action="edit-timer"]');
   if (timerBtn) {
@@ -1135,8 +1396,6 @@ function render(){
    });
   }
 
-  const startInput = row.querySelector('input[data-field="start"]');
-  startInput.value = b.start || '';
   const handleStartChange = val => {
    const nextVal = val || '';
    if ((b.start || '') !== nextVal) {
@@ -1144,19 +1403,11 @@ function render(){
     save();
    }
   };
-  bindDateInput(startInput, () => b.start || '', handleStartChange);
-
-
-  const displayedEndISO = b.end || (b.done ? '' : (b.started && !b.noAutoEnd ? timing.effectiveEndISO : ''));
-  const endInput = row.querySelector('input[data-field="end"]');
-  endInput.value = displayedEndISO;
-
   const clearEndToEmpty = () => {
    b.end = '';
    b.noAutoEnd = true;
    save();
   };
-
   const setCustomEnd = val => {
    if (!val) {
     clearEndToEmpty();
@@ -1167,7 +1418,17 @@ function render(){
    }
   };
 
-  bindDateInput(endInput, () => displayedEndISO, setCustomEnd);
+  const startInput = row.querySelector('input[data-field="start"]');
+  if (startInput) {
+   startInput.value = b.start || '';
+   bindDateInput(startInput, () => b.start || '', handleStartChange);
+  }
+
+  const endInput = row.querySelector('input[data-field="end"]');
+  if (endInput) {
+   endInput.value = displayedEndISO;
+   bindDateInput(endInput, () => displayedEndISO, setCustomEnd);
+  }
 
   const liveEndISO = () => b.end || (b.done ? '' : (b.started && !b.noAutoEnd ? getBookTiming(b, todayISO(), windowDaysPerBook).effectiveEndISO : ''));
   const datesBtn = row.querySelector('[data-picker="dates"]');
@@ -1236,12 +1497,15 @@ function render(){
    });
   }
 
-  row.querySelector('[data-action="delete"]').addEventListener('click', () => {
-   if (confirm(`Eliminare “${b.title}” dalla lista?`)) {
-    state.books.splice(idx, 1);
-    save();
-   }
-  });
+  const delBtn = row.querySelector('[data-action="delete"]');
+  if (delBtn) {
+   delBtn.addEventListener('click', () => {
+    if (confirm(`Eliminare “${b.title}” dalla lista?`)) {
+     state.books.splice(idx, 1);
+     save();
+    }
+   });
+  }
 
   host.appendChild(row);
  });
@@ -1253,11 +1517,46 @@ $('goal').addEventListener('change', e => {
 });
 
 $('toggleAdd').addEventListener('click', () => {
+ if (!listOpen) {
+  listOpen = true;
+  $('listBody').hidden = false;
+  $('toggleListBtn').setAttribute('aria-expanded', 'true');
+  $('toggleListBtn').innerHTML = eyeOffIcon;
+  $('toggleListBtn').title = 'Nascondi lista';
+  $('toggleListBtn').setAttribute('aria-label', 'Nascondi lista');
+  $('toggleEditListBtn').hidden = false;
+ }
  const drawer = $('addDrawer');
  const isOpen = drawer.classList.toggle('open');
  if (isOpen) {
   $('newSecPerPage').value = 19;
-  $('newStart').value = '';
+  
+function disableAutofill(root = document){
+ root.querySelectorAll('input').forEach(el => {
+  if (!el.hasAttribute('autocomplete')) el.setAttribute('autocomplete', 'one-time-code');
+  el.setAttribute('autocorrect', 'off');
+  el.setAttribute('autocapitalize', 'off');
+  el.setAttribute('spellcheck', 'false');
+  el.setAttribute('data-lpignore', 'true');
+  el.setAttribute('data-1p-ignore', 'true');
+  el.setAttribute('data-bwignore', 'true');
+  el.setAttribute('data-form-type', 'other');
+  if (!el.hasAttribute('name')) {
+   el.setAttribute('name', 'nofill_' + Math.random().toString(36).slice(2, 9));
+  }
+ });
+}
+disableAutofill();
+new MutationObserver(muts => {
+ muts.forEach(m => m.addedNodes.forEach(n => {
+  if (n.nodeType === 1) {
+   if (n.tagName === 'INPUT') disableAutofill(n.parentElement || document);
+   else if (n.querySelectorAll) disableAutofill(n);
+  }
+ }));
+}).observe(document.body, {childList: true, subtree: true});
+
+$('newStart').value = '';
   $('newEnd').value = '';
   $('newTitle').focus();
  }
@@ -1280,7 +1579,33 @@ $('addBook').addEventListener('click', () => {
  });
  $('newTitle').value = '';
  $('newSecPerPage').value = 19;
- $('newStart').value = '';
+ 
+function disableAutofill(root = document){
+ root.querySelectorAll('input').forEach(el => {
+  if (!el.hasAttribute('autocomplete')) el.setAttribute('autocomplete', 'one-time-code');
+  el.setAttribute('autocorrect', 'off');
+  el.setAttribute('autocapitalize', 'off');
+  el.setAttribute('spellcheck', 'false');
+  el.setAttribute('data-lpignore', 'true');
+  el.setAttribute('data-1p-ignore', 'true');
+  el.setAttribute('data-bwignore', 'true');
+  el.setAttribute('data-form-type', 'other');
+  if (!el.hasAttribute('name')) {
+   el.setAttribute('name', 'nofill_' + Math.random().toString(36).slice(2, 9));
+  }
+ });
+}
+disableAutofill();
+new MutationObserver(muts => {
+ muts.forEach(m => m.addedNodes.forEach(n => {
+  if (n.nodeType === 1) {
+   if (n.tagName === 'INPUT') disableAutofill(n.parentElement || document);
+   else if (n.querySelectorAll) disableAutofill(n);
+  }
+ }));
+}).observe(document.body, {childList: true, subtree: true});
+
+$('newStart').value = '';
  $('newEnd').value = '';
  $('addDrawer').classList.remove('open');
  save();
@@ -1321,7 +1646,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 let calOpen = false;
-let calView = window.matchMedia('(max-width:840px)').matches ? 'compact' : 'month';
+let calView = (window.innerWidth <= 768 && ('ontouchstart' in window || navigator.maxTouchPoints > 0)) ? 'compact' : 'month';
 function mondayOf(d){
  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
  x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
@@ -1631,7 +1956,9 @@ $('toggleCalBtn').addEventListener('click', () => {
  calOpen = !calOpen;
  $('calDrawer').classList.toggle('open', calOpen);
  $('toggleCalBtn').setAttribute('aria-expanded', String(calOpen));
- $('toggleCalBtn').textContent = calOpen ? 'Nascondi' : 'Mostra';
+ $('toggleCalBtn').innerHTML = calOpen ? eyeOffIcon : eyeOpenIcon;
+ $('toggleCalBtn').title = calOpen ? 'Nascondi calendario' : 'Mostra calendario';
+ $('toggleCalBtn').setAttribute('aria-label', calOpen ? 'Nascondi calendario' : 'Mostra calendario');
  if (calOpen) render();
 });
 $('calPrevBtn').addEventListener('click', () => {
@@ -1852,13 +2179,37 @@ addPickBtn.addEventListener('click', () => openDatePicker({
 }));
 
 /* Mostra / nascondi la lista di lettura */
+$('toggleEditListBtn').addEventListener('click', () => {
+ listEditMode = !listEditMode;
+ $('toggleEditListBtn').classList.toggle('active', listEditMode);
+ $('toggleEditListBtn').setAttribute('aria-pressed', String(listEditMode));
+ $('toggleEditListBtn').title = listEditMode ? 'Esci da modalità modifica' : 'Modalità modifica';
+ $('toggleEditListBtn').setAttribute('aria-label', listEditMode ? 'Esci da modalità modifica' : 'Modalità modifica');
+ if (!listEditMode && DP.open) closeDatePicker();
+ render();
+});
+
 let listOpen = true;
 $('toggleListBtn').addEventListener('click', () => {
  listOpen = !listOpen;
  $('listBody').hidden = !listOpen;
- if (!listOpen) $('addDrawer').classList.remove('open');
+ $('toggleEditListBtn').hidden = !listOpen;
+ if (!listOpen) {
+  $('addDrawer').classList.remove('open');
+  if (listEditMode) {
+   listEditMode = false;
+   $('toggleEditListBtn').classList.remove('active');
+   $('toggleEditListBtn').setAttribute('aria-pressed', 'false');
+   $('toggleEditListBtn').title = 'Modalità modifica';
+   $('toggleEditListBtn').setAttribute('aria-label', 'Modalità modifica');
+   if (DP.open) closeDatePicker();
+   render();
+  }
+ }
  $('toggleListBtn').setAttribute('aria-expanded', String(listOpen));
- $('toggleListBtn').textContent = listOpen ? 'Nascondi' : 'Mostra';
+ $('toggleListBtn').innerHTML = listOpen ? eyeOffIcon : eyeOpenIcon;
+ $('toggleListBtn').title = listOpen ? 'Nascondi lista' : 'Mostra lista';
+ $('toggleListBtn').setAttribute('aria-label', listOpen ? 'Nascondi lista' : 'Mostra lista');
 });
 
 /* Obiettivo "26 libri": il campo si adatta al numero, senza spazio vuoto */
@@ -1868,9 +2219,390 @@ function syncGoalWidth(){
 }
 $('goal').addEventListener('input', syncGoalWidth);
 
+
+function disableAutofill(root = document){
+ root.querySelectorAll('input').forEach(el => {
+  if (!el.hasAttribute('autocomplete')) el.setAttribute('autocomplete', 'one-time-code');
+  el.setAttribute('autocorrect', 'off');
+  el.setAttribute('autocapitalize', 'off');
+  el.setAttribute('spellcheck', 'false');
+  el.setAttribute('data-lpignore', 'true');
+  el.setAttribute('data-1p-ignore', 'true');
+  el.setAttribute('data-bwignore', 'true');
+  el.setAttribute('data-form-type', 'other');
+  if (!el.hasAttribute('name')) {
+   el.setAttribute('name', 'nofill_' + Math.random().toString(36).slice(2, 9));
+  }
+ });
+}
+disableAutofill();
+new MutationObserver(muts => {
+ muts.forEach(m => m.addedNodes.forEach(n => {
+  if (n.nodeType === 1) {
+   if (n.tagName === 'INPUT') disableAutofill(n.parentElement || document);
+   else if (n.querySelectorAll) disableAutofill(n);
+  }
+ }));
+}).observe(document.body, {childList: true, subtree: true});
+
 $('newStart').value = '';
 render();
+
+/* --- PROFILI STATICI (👩🏻‍🦰 & 🧔🏻‍♂️) --- */
+const PARTNER_KEY = 'reading-companion-partner-v1';
+let partnerState = null;
+try {
+ const rawP = JSON.parse(localStorage.getItem(PARTNER_KEY));
+ if (rawP && typeof rawP === 'object' && Array.isArray(rawP.books)) {
+  partnerState = rawP;
+ }
+} catch {}
+
+let remoteLeiState = null;
+try {
+ const rawLei = JSON.parse(localStorage.getItem(LEI_REMOTE_CACHE_KEY));
+ if (rawLei && typeof rawLei === 'object' && Array.isArray(rawLei.books)) {
+  remoteLeiState = rawLei;
+ }
+} catch {}
+
+async function fetchRemoteLeiStatic(){
+ const gistId = (syncCfg && syncCfg.gistId) || (new URLSearchParams(window.location.search).get('gist')) || '';
+ if (!gistId) return null;
+ try {
+  const headers = {'Accept': 'application/vnd.github+json'};
+  if (syncCfg && syncCfg.token) headers['Authorization'] = `Bearer ${syncCfg.token}`;
+  const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {headers});
+  if (!res.ok) return null;
+  const data = await res.json();
+  const f = (data.files && (data.files[LEI_STATIC_FILENAME] || data.files[GIST_FILENAME]));
+  if (f && f.content) {
+   const parsed = JSON.parse(f.content);
+   if (parsed && Array.isArray(parsed.books)) {
+    remoteLeiState = parsed;
+    localStorage.setItem(LEI_REMOTE_CACHE_KEY, JSON.stringify(parsed));
+    return parsed;
+   }
+  }
+ } catch {}
+ return null;
+}
+
+function encodeProfilePayload(obj){
+ const compact = {
+  y: obj.year || new Date().getFullYear(),
+  g: obj.goal || 26,
+  b: (obj.books || []).map(x => ({
+   t: x.title || '',
+   s: x.start || '',
+   e: x.end || '',
+   p: Number(x.progress || 0),
+   st: x.started ? 1 : 0,
+   d: x.done ? 1 : 0,
+   sp: Number(x.secPerPage || 19),
+   na: x.noAutoEnd ? 1 : 0
+  }))
+ };
+ const json = JSON.stringify(compact);
+ const bytes = new TextEncoder().encode(json);
+ let bin = '';
+ bytes.forEach(byte => { bin += String.fromCharCode(byte); });
+ return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function decodeProfilePayload(str){
+ try {
+  let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+  while (b64.length % 4) b64 += '=';
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const json = new TextDecoder().decode(bytes);
+  const compact = JSON.parse(json);
+  if (!compact || !Array.isArray(compact.b)) return null;
+  return {
+   year: compact.y || new Date().getFullYear(),
+   goal: compact.g || 26,
+   books: compact.b.map(x => ({
+    title: x.t || '',
+    start: x.s || '',
+    end: x.e || '',
+    progress: Number(x.p || 0),
+    started: Boolean(x.st),
+    done: Boolean(x.d),
+    secPerPage: Number(x.sp || 19),
+    noAutoEnd: Boolean(x.na)
+   }))
+  };
+ } catch {
+  return null;
+ }
+}
+
+let activeModalProfile = 'lei';
+
+function escapeHtml(str){
+ return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function buildStaticSheetHTML(who, data){
+ const d = data || {year: new Date().getFullYear(), goal: 26, books: []};
+ const books = Array.isArray(d.books) ? d.books : [];
+ const goal = Math.max(1, Number(d.goal) || 26);
+ const doneBooks = books.filter(b => b.done);
+ const readingBooks = books.filter(b => b.started && !b.done);
+ const queuedBooks = books.filter(b => !b.started && !b.done);
+ const pct = Math.min(100, Math.round((doneBooks.length / goal) * 100));
+
+ if (!books.length && who === 'lui') {
+  return `<div class="empty" style="text-align:center;padding:18px 8px">
+   Nessuna scheda ricevuta dall'amorino 🧔🏻‍♂️ ancora.<br>
+   <span style="font-size:12.5px">Quando lui aprirà la sua lista e premerà <b>Copia link condivisibile</b> inviandotelo, i suoi libri appariranno qui!</span>
+  </div>`;
+ }
+
+ const renderItems = (list, type) => {
+  if (!list.length) return `<div class="static-row-meta">Nessun libro in questa sezione.</div>`;
+  return `<div class="static-list">${list.map(b => {
+   const dates = (b.start || b.end)
+    ? `${b.start ? 'Inizio: ' + formatDisplayDate(b.start) : ''}${b.start && b.end ? ' · ' : ''}${b.end ? 'Fine: ' + formatDisplayDate(b.end) : ''}`
+    : 'Nessuna data';
+   const badge = type === 'done'
+    ? `<span class="static-badge done">✓ Completato</span>`
+    : type === 'reading'
+      ? `<span class="static-badge">${fmt(b.progress || 0)}%</span>`
+      : `<span class="static-badge queue">Da leggere</span>`;
+   return `<div class="static-row">
+    <div>
+     <div class="static-row-title">${escapeHtml(b.title)}</div>
+     <div class="static-row-meta">${dates}</div>
+    </div>
+    ${badge}
+   </div>`;
+  }).join('')}</div>`;
+ };
+
+ return `
+  <div class="static-kpis">
+   <div class="static-kpi">
+    <div class="static-kpi-lbl">Obiettivo ${d.year || new Date().getFullYear()}</div>
+    <div class="static-kpi-val">${doneBooks.length} / ${goal} (${pct}%)</div>
+   </div>
+   <div class="static-kpi">
+    <div class="static-kpi-lbl">In lettura</div>
+    <div class="static-kpi-val">${readingBooks.length}</div>
+   </div>
+   <div class="static-kpi">
+    <div class="static-kpi-lbl">In coda</div>
+    <div class="static-kpi-val">${queuedBooks.length}</div>
+   </div>
+  </div>
+  <div>
+   <div class="static-group-title">In lettura (${readingBooks.length})</div>
+   ${renderItems(readingBooks, 'reading')}
+  </div>
+  <div>
+   <div class="static-group-title">Completati (${doneBooks.length})</div>
+   ${renderItems(doneBooks, 'done')}
+  </div>
+  <div>
+   <div class="static-group-title">Da leggere (${queuedBooks.length})</div>
+   ${renderItems(queuedBooks, 'queue')}
+  </div>
+ `;
+}
+
+function buildMyExactPageHTML(){
+ const mainEl = document.querySelector('main');
+ if (!mainEl) return '';
+ const clone = mainEl.cloneNode(true);
+ clone.querySelectorAll('.profile-bar, .sync-panel, .add-plus-btn, .edit-mode-btn, .eye-toggle-btn').forEach(el => el.remove());
+ clone.querySelectorAll('#listBody, .section').forEach(el => {
+  el.hidden = false;
+  el.removeAttribute('hidden');
+  el.style.display = '';
+  el.style.visibility = 'visible';
+  el.style.opacity = '1';
+ });
+ mainEl.querySelectorAll('input').forEach(orig => {
+  if (!orig.id) return;
+  const copy = clone.querySelector('#' + CSS.escape(orig.id));
+  if (copy) {
+   copy.value = orig.value;
+   copy.setAttribute('value', orig.value);
+   copy.setAttribute('readonly', 'readonly');
+  }
+ });
+ clone.querySelectorAll('input').forEach(inp => inp.setAttribute('readonly', 'readonly'));
+ const modalWidth = Math.min(1040, window.innerWidth - 32);
+ if (modalWidth <= 840) {
+  clone.querySelectorAll('.table-header').forEach(th => { th.style.display = 'none'; });
+  clone.querySelectorAll('.book').forEach(bk => {
+   bk.style.gridTemplateColumns = 'minmax(0,1fr) auto';
+   bk.style.gridTemplateAreas = '"title actions" "dates progress" "status status"';
+   bk.style.gap = '8px';
+   bk.style.padding = '11px 12px';
+  });
+ }
+ return `<div class="exact-page-preview">${clone.innerHTML}</div>`;
+}
+
+function renderStaticLeiView(data){
+ const d = data || state;
+ const books = Array.isArray(d.books) ? d.books : [];
+ const goal = Math.max(1, Number(d.goal) || 26);
+ const doneBooks = books.filter(b => b.done);
+ const readingBooks = books.filter(b => b.started && !b.done);
+ const queuedBooks = books.filter(b => !b.started && !b.done);
+ const pct = Math.min(100, Math.round((doneBooks.length / goal) * 100));
+
+ const renderStaticRows = (list, type) => {
+  if (!list.length) return `<div class="static-row-meta">Nessun libro in questa sezione.</div>`;
+  return `<div class="static-list">${list.map(b => {
+   const dates = (b.start || b.end)
+    ? `${b.start ? 'Inizio: ' + formatDisplayDate(b.start) : ''}${b.start && b.end ? ' · ' : ''}${b.end ? 'Fine: ' + formatDisplayDate(b.end) : ''}`
+    : 'Nessuna data';
+   const badge = type === 'done'
+    ? `<span class="static-badge done">✓ Completato</span>`
+    : type === 'reading'
+      ? `<span class="static-badge">${fmt(b.progress || 0)}%</span>`
+      : `<span class="static-badge queue">Da leggere</span>`;
+   return `<div class="static-row">
+    <div>
+     <div class="static-row-title">${escapeHtml(b.title)}</div>
+     <div class="static-row-meta">${dates}</div>
+    </div>
+    ${badge}
+   </div>`;
+  }).join('')}</div>`;
+ };
+
+ return `
+  <div class="static-kpis">
+   <div class="static-kpi">
+    <div class="static-kpi-lbl">Obiettivo ${d.year || new Date().getFullYear()}</div>
+    <div class="static-kpi-val">${doneBooks.length} / ${goal} (${pct}%)</div>
+   </div>
+   <div class="static-kpi">
+    <div class="static-kpi-lbl">In lettura</div>
+    <div class="static-kpi-val">${readingBooks.length}</div>
+   </div>
+   <div class="static-kpi">
+    <div class="static-kpi-lbl">In coda</div>
+    <div class="static-kpi-val">${queuedBooks.length}</div>
+   </div>
+  </div>
+  <div>
+   <div class="static-group-title">In lettura (${readingBooks.length})</div>
+   ${renderStaticRows(readingBooks, 'reading')}
+  </div>
+  <div>
+   <div class="static-group-title">Completati (${doneBooks.length})</div>
+   ${renderStaticRows(doneBooks, 'done')}
+  </div>
+  <div>
+   <div class="static-group-title">Da leggere (${queuedBooks.length})</div>
+   ${renderStaticRows(queuedBooks, 'queue')}
+  </div>
+ `;
+}
+
+function openProfileModal(who){
+ activeModalProfile = who;
+ const isLei = who === 'lei';
+ $('profModalTitle').innerHTML = isLei
+  ? `<span style="font-size:24px">👩🏻‍🦰</span>`
+  : `<span style="font-size:24px">🧔🏻‍♂️</span>`;
+ $('profShareLinkBtn').style.display = 'none';
+ $('profDownloadHtmlBtn').style.display = 'none';
+ $('profShareNote').style.display = 'none';
+
+ if (isLei) {
+  const applyExactPage = (d) => {
+   if (d && Array.isArray(d.books) && d.books.length && (!state.books || !state.books.length)) {
+    state = {
+     year: d.year || state.year || 2026,
+     goal: d.goal || state.goal || 26,
+     books: d.books,
+     updatedAt: d.updatedAt || Date.now()
+    };
+    render();
+   }
+   $('profStaticSheet').innerHTML = buildMyExactPageHTML();
+  };
+  applyExactPage((state && state.books && state.books.length) ? state : (remoteLeiState || state));
+  fetchRemoteLeiStatic().then(fresh => {
+   if (activeModalProfile === 'lei' && $('profModalBackdrop').classList.contains('open') && fresh) {
+    applyExactPage(fresh);
+   }
+  });
+ } else {
+  $('profStaticSheet').innerHTML = buildStaticSheetHTML(who, partnerState);
+ }
+ $('profModalBackdrop').classList.add('open');
+}
+
+function closeProfileModal(){
+ $('profModalBackdrop').classList.remove('open');
+}
+
+$('openProfileLei').addEventListener('click', () => openProfileModal('lei'));
+$('openProfileLui').addEventListener('click', () => openProfileModal('lui'));
+$('profCloseBtn').addEventListener('click', closeProfileModal);
+$('profModalBackdrop').addEventListener('click', e => {
+ if (e.target === $('profModalBackdrop')) closeProfileModal();
+});
+document.addEventListener('keydown', e => {
+ if ($('profModalBackdrop').classList.contains('open') && e.key === 'Escape') closeProfileModal();
+});
+
+$('profShareLinkBtn').addEventListener('click', async () => {
+ const data = activeModalProfile === 'lei' ? state : partnerState;
+ if (!data) return;
+ const encoded = encodeProfilePayload(data);
+ const baseUrl = window.location.href.split('#')[0];
+ const shareUrl = `${baseUrl}#share=${activeModalProfile}&d=${encoded}`;
+ try {
+  await navigator.clipboard.writeText(shareUrl);
+  $('profShareLinkBtn').textContent = 'Link copiato ✓';
+  setTimeout(() => { $('profShareLinkBtn').textContent = 'Copia link condivisibile'; }, 2200);
+ } catch {
+  prompt('Copia questo link e invialo:', shareUrl);
+ }
+});
+
+$('profDownloadHtmlBtn').addEventListener('click', () => {
+ const isLei = activeModalProfile === 'lei';
+ const data = isLei ? state : partnerState;
+ if (!data) return;
+ const title = isLei ? 'Reading Challenge 👩🏻‍🦰' : 'Reading Challenge 🧔🏻‍♂️';
+ const bodyHTML = buildStaticSheetHTML(activeModalProfile, data);
+ const doc = `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>:root{--bg:#292b33;--panel:#333640;--text:#ececf2;--muted:#a9aab7;--lilac:#c9b8ed;--blue:#a9d8e8;--line:#454853}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,sans-serif}main{max-width:760px;margin:0 auto;padding:28px 18px 48px}h1{font-size:24px;margin:0 0 16px}.static-sheet{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:16px}.static-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.static-kpi{background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:10px 12px}.static-kpi-lbl{font-size:12px;color:var(--muted)}.static-kpi-val{font-size:18px;font-weight:700;margin-top:2px}.static-group-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--lilac);margin-bottom:8px}.static-list{display:flex;flex-direction:column;gap:8px}.static-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}.static-row-title{font-weight:600}.static-row-meta{font-size:12px;color:var(--muted)}.static-badge{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:rgba(169,216,232,.15);color:var(--blue)}.static-badge.done{background:rgba(201,184,237,.18);color:var(--lilac)}.static-badge.queue{background:rgba(255,255,255,.06);color:var(--muted)}@media(max-width:600px){.static-kpis{grid-template-columns:1fr}}</style></head><body><main><h1>${title}</h1><div class="static-sheet">${bodyHTML}</div></main></body></html>`;
+ const blob = new Blob([doc], {type: 'text/html;charset=utf-8'});
+ const a = document.createElement('a');
+ a.href = URL.createObjectURL(blob);
+ a.download = isLei ? 'lista-lettura-lei.html' : 'lista-lettura-amorino.html';
+ a.click();
+ URL.revokeObjectURL(a.href);
+});
+
+/* Controlla se la pagina è stata aperta tramite link condiviso (#share=...) */
+function checkIncomingShareHash(){
+ const h = window.location.hash || '';
+ if (!h.includes('share=') || !h.includes('d=')) return;
+ const params = new URLSearchParams(h.replace(/^#/, ''));
+ const rawData = params.get('d');
+ if (!rawData) return;
+ const decoded = decodeProfilePayload(rawData);
+ if (!decoded) return;
+ partnerState = decoded;
+ localStorage.setItem(PARTNER_KEY, JSON.stringify(partnerState));
+ history.replaceState(null, '', window.location.pathname + window.location.search);
+ openProfileModal('lui');
+}
+
 syncGoalWidth();
+checkIncomingShareHash();
 
 if (syncCfg.token && syncCfg.gistId) {
  setSyncStatus('ok', 'Sincronizzato');
