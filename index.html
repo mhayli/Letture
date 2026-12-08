@@ -1534,7 +1534,7 @@ function render(){
    bindDateInput(endInput, () => displayedEndISO, setCustomEnd);
   }
 
-  const liveEndISO = () => b.end || (b.done ? '' : (b.started && !b.noAutoEnd ? getBookTiming(b, todayISO(), windowDaysPerBook).effectiveEndISO : ''));
+  const liveEndISO = () => b.end || (b.done ? '' : (b.started && !b.noAutoEnd ? getBookTiming(b, todayISO(), uniformDaysPerRemainingBook, activeSlotByBook.get(b) || null).effectiveEndISO : ''));
   const datesBtn = row.querySelector('[data-picker="dates"]');
   if (datesBtn) {
    datesBtn.addEventListener('click', () => openDatePicker({
@@ -1786,28 +1786,30 @@ function computePlannedStarts(today, remainingGoalBooks, completedCount, goalCou
  if (remainingGoalBooks <= 0 || availableDaysUntilYearEnd <= 0) return [];
  const alreadyInProgress = Math.min(remainingGoalBooks, activeBooks.length);
  const futureSlotsNeeded = Math.max(0, remainingGoalBooks - alreadyInProgress);
- const planned = [];
+ if (futureSlotsNeeded <= 0) return [];
 
- let earliestFutureStartISO = today;
- if (activeBooks.length) {
-  const latestActiveEnd = activeBooks
-   .map(x => x.timing.effectiveEndISO)
-   .filter(Boolean)
-   .sort()
-   .pop();
-  if (latestActiveEnd && latestActiveEnd >= today) {
-   earliestFutureStartISO = addCalendarDaysISO(latestActiveEnd, 1);
+ const planned = [];
+ // I libri mancanti partono da oggi (o dal giorno dopo l'ultima fine attiva non manuale se presente)
+ // mantenendo comunque tutti gli slot entro l'anno corrente (yearEndISO).
+ let baseStartISO = today;
+ const nonCustomActiveEnds = activeBooks
+  .filter(x => !x.timing.isCustomEnd && x.timing.effectiveEndISO && x.timing.effectiveEndISO >= today && x.timing.effectiveEndISO < yearEndISO)
+  .map(x => x.timing.effectiveEndISO)
+  .sort();
+ if (nonCustomActiveEnds.length) {
+  const nextAfterActive = addCalendarDaysISO(nonCustomActiveEnds[nonCustomActiveEnds.length - 1], 1);
+  if (nextAfterActive <= yearEndISO) {
+   baseStartISO = nextAfterActive;
   }
  }
- if (earliestFutureStartISO > yearEndISO) return [];
 
- const minStartOffset = Math.max(0, dateDiff(today, earliestFutureStartISO));
- const remainingSpanDays = Math.max(1, availableDaysUntilYearEnd - minStartOffset);
+ const maxSpanFromBase = Math.max(1, dateDiff(baseStartISO, yearEndISO) + 1);
+ const spanDays = Math.min(maxSpanFromBase, availableDaysUntilYearEnd);
 
  for (let i = 0; i < futureSlotsNeeded; i++) {
   const slotIndex = alreadyInProgress + i;
-  const relOffset = slotOffsetDay(i, futureSlotsNeeded, remainingSpanDays);
-  const startDate = addCalendarDaysISO(earliestFutureStartISO, relOffset);
+  const relOffset = slotOffsetDay(i, futureSlotsNeeded, spanDays);
+  const startDate = addCalendarDaysISO(baseStartISO, relOffset);
   if (startDate > yearEndISO) break;
 
   const bookNumber = Math.min(goalCount, completedCount + slotIndex + 1);
