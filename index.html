@@ -469,31 +469,60 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
  .book-actions{grid-area:actions;align-self:start;justify-self:end;gap:0;flex-shrink:0}
  .book-dates-row{
   grid-area:dates;
-  display:flex !important;align-items:flex-start;gap:10px;flex-wrap:wrap;
-  min-width:0;max-width:100%;
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  column-gap:12px;
+  row-gap:3px;
+  align-items:center;
+  min-width:0;
+  max-width:100%;
  }
- .book-dates-row .field{min-width:0;max-width:100%;gap:2px}
+ .book-dates-row .field{
+  min-width:0;
+  max-width:100%;
+  gap:3px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+ }
  .book-dates-row .field::before{
   content:attr(data-mob-label);
-  font-size:10.5px;color:var(--muted);line-height:1.1;
+  font-size:11px;color:var(--muted);line-height:1.2;font-weight:500;
  }
- .book-dates-row input[type=date]{font-size:11.5px;padding:2px 0;max-width:96px}
+ .book-dates-row .date-inline,
+ .book-dates-row .end-inline{
+  min-height:24px;
+  display:flex;
+  align-items:center;
+ }
+ .book-dates-row input[type=date]{font-size:12px;padding:2px 0;max-width:104px}
  .book-progress-cell{
   grid-area:progress;
-  display:flex !important;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;
+  display:flex !important;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:3px;
   white-space:nowrap;flex-shrink:0;
  }
  .book-progress-cell::before{
   content:"% lettura";
-  font-size:10.5px;color:var(--muted);line-height:1.1;
+  font-size:11px;color:var(--muted);line-height:1.2;font-weight:500;
+  align-self:flex-start;
+ }
+ .book-progress-row{
+  display:grid;
+  grid-template-columns:42px 24px;
+  column-gap:14px;
+  align-items:center;
+  min-height:24px;
  }
  .book-progress-cell .book-progress{
-  display:inline-flex;align-items:center;justify-content:flex-start;gap:12px;min-height:20px;
+  display:inline-flex;align-items:center;justify-content:flex-end;min-height:24px;
  }
- .book-progress-cell .status.done{
+ .book-check-col{
+  display:flex !important;align-items:center;justify-content:center;min-height:24px;
+ }
+ .book-check-col .status.done{
   display:inline-flex;align-items:center;justify-content:center;
  }
- .book-progress input{width:38px;font-size:13px;padding:2px 0;text-align:left}
+ .book-progress input{width:40px;font-size:13.5px;padding:2px 0;text-align:right;font-variant-numeric:tabular-nums}
  .book-status-cell{
   grid-area:status;
   display:block !important;
@@ -581,25 +610,44 @@ button.add-plus-btn:hover{background:var(--blue);color:#292b33}
   .exact-page-preview .book-actions{grid-area:actions;align-self:start;justify-self:end}
   .exact-page-preview .book-dates-row{
     grid-area:dates;
-    display:flex !important;align-items:flex-start;gap:10px;flex-wrap:wrap;
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    column-gap:12px;
+    row-gap:3px;
+    align-items:center;
   }
-  .exact-page-preview .book-dates-row .field{min-width:0;gap:2px}
+  .exact-page-preview .book-dates-row .field{min-width:0;gap:3px;display:flex;flex-direction:column;align-items:flex-start}
   .exact-page-preview .book-dates-row .field::before{
     content:attr(data-mob-label);
-    font-size:10.5px;color:var(--muted);line-height:1.1;
+    font-size:11px;color:var(--muted);line-height:1.2;font-weight:500;
   }
-  .exact-page-preview .date-readonly{font-size:12px;padding:2px 0;min-height:20px}
+  .exact-page-preview .book-dates-row .date-inline,
+  .exact-page-preview .book-dates-row .end-inline{
+    min-height:24px;display:flex;align-items:center;
+  }
+  .exact-page-preview .date-readonly{font-size:12px;padding:2px 0;min-height:24px}
   .exact-page-preview .book-progress-cell{
     grid-area:progress;
-    display:flex !important;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;
+    display:flex !important;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:3px;
     white-space:nowrap;
   }
   .exact-page-preview .book-progress-cell::before{
     content:"% lettura";
-    font-size:10.5px;color:var(--muted);line-height:1.1;
+    font-size:11px;color:var(--muted);line-height:1.2;font-weight:500;
+    align-self:flex-start;
+  }
+  .exact-page-preview .book-progress-row{
+    display:grid;
+    grid-template-columns:42px 24px;
+    column-gap:14px;
+    align-items:center;
+    min-height:24px;
   }
   .exact-page-preview .book-progress-cell .book-progress{
-    display:inline-flex;align-items:center;justify-content:flex-start;gap:12px;min-height:20px;
+    display:inline-flex;align-items:center;justify-content:flex-end;min-height:24px;
+  }
+  .exact-page-preview .book-check-col{
+    display:flex !important;align-items:center;justify-content:center;min-height:24px;
   }
   .exact-page-preview .book-status-cell{
     grid-area:status;
@@ -1287,7 +1335,7 @@ function render(){
 
   const progressCell = isQueued
    ? `<div><button class="start-btn" data-action="start">Inizia</button></div>`
-   : `<div class="book-progress"><input type="number" min="0" max="100" step="0.1" aria-label="% lettura">${b.done ? `<span class="status done mob-inline-check" title="Completato">${checkIcon}</span>` : ''}</div>`;
+   : `<div class="book-progress-row"><div class="book-progress"><input type="number" min="0" max="100" step="0.1" aria-label="% lettura"></div><div class="book-check-col">${b.done ? `<span class="status done mob-inline-check" title="Completato">${checkIcon}</span>` : ''}</div></div>`;
 
   const statusCell = b.done
    ? `<div class="status done" title="Completato">${checkIcon}</div>`
@@ -2468,7 +2516,7 @@ function buildMyExactPageHTML(){
   clone.querySelectorAll('.table-header').forEach(th => { th.style.display = 'none'; });
   clone.querySelectorAll('.book').forEach(bk => {
    bk.style.gridTemplateColumns = 'minmax(0,1fr) auto';
-   bk.style.gridTemplateAreas = '"title actions" "dates progress" "status status"';
+   bk.style.gridTemplateColumns = 'minmax(0,1fr) auto'; bk.style.gridTemplateAreas = '"title actions" "dates progress" "status status"';
    bk.style.gap = '8px';
    bk.style.padding = '11px 12px';
   });
