@@ -480,12 +480,15 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
  .book-dates-row input[type=date]{font-size:11.5px;padding:2px 0;max-width:96px}
  .book-progress-cell{
   grid-area:progress;
-  display:flex !important;flex-direction:column;align-items:flex-end;justify-content:center;gap:2px;
+  display:flex !important;flex-direction:row;align-items:center;justify-content:flex-end;gap:8px;
   white-space:nowrap;flex-shrink:0;
  }
  .book-progress-cell::before{
   content:"% lettura";
   font-size:10.5px;color:var(--muted);line-height:1.1;
+ }
+ .book-progress-cell .status.done{
+  display:inline-flex;align-items:center;justify-content:center;
  }
  .book-progress input{width:44px;font-size:13px;padding:2px 0}
  .book-status-cell{
@@ -496,8 +499,12 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
  .book-status-cell .status-group{
   display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;width:100%;
  }
+ .book-status-cell .status.done{display:none}
  .add-drawer.open{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  .add-drawer .primary{grid-column:1/-1;justify-self:start}
+}
+@media(min-width:841px){
+ .mob-inline-check{display:none !important}
 }
 
 .profile-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -579,7 +586,7 @@ button.add-plus-btn:hover{background:var(--blue);color:#292b33}
   .exact-page-preview .date-readonly{font-size:12px;padding:2px 0;min-height:20px}
   .exact-page-preview .book-progress-cell{
     grid-area:progress;
-    display:flex !important;flex-direction:column;align-items:flex-end;justify-content:center;gap:2px;
+    display:flex !important;flex-direction:row;align-items:center;justify-content:flex-end;gap:8px;
     white-space:nowrap;
   }
   .exact-page-preview .book-progress-cell::before{
@@ -1275,7 +1282,7 @@ function render(){
 
   const progressCell = isQueued
    ? `<div><button class="start-btn" data-action="start">Inizia</button></div>`
-   : `<div class="book-progress"><input type="number" min="0" max="100" step="0.1" aria-label="% lettura"></div>`;
+   : `<div class="book-progress"><input type="number" min="0" max="100" step="0.1" aria-label="% lettura"></div>${b.done ? `<span class="status done mob-inline-check" title="Completato">${checkIcon}</span>` : ''}`;
 
   const statusCell = b.done
    ? `<div class="status done" title="Completato">${checkIcon}</div>`
