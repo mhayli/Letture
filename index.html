@@ -2156,18 +2156,36 @@ const isTouchMobileDateContext = () =>
  ('ontouchstart' in window || navigator.maxTouchPoints > 0) &&
  window.matchMedia('(max-width: 840px)').matches;
 
+let lastMobileDateOpenTs = 0;
+
 function blockNativeMobileDatePicker(input, onMobileTap){
  if (!input) return;
- const handler = e => {
+ const triggerCustom = e => {
+  if (!isTouchMobileDateContext()) return;
+  e.preventDefault();
+  e.stopPropagation();
+  input.blur();
+  const now = Date.now();
+  if (now - lastMobileDateOpenTs < 450) return;
+  lastMobileDateOpenTs = now;
+  if (typeof onMobileTap === 'function') onMobileTap();
+ };
+ input.addEventListener('pointerdown', triggerCustom, {passive: false});
+ input.addEventListener('touchstart', triggerCustom, {passive: false});
+ input.addEventListener('mousedown', e => {
   if (!isTouchMobileDateContext()) return;
   e.preventDefault();
   input.blur();
-  if (typeof onMobileTap === 'function') onMobileTap();
- };
- input.addEventListener('pointerdown', handler, {passive: false});
+ }, {passive: false});
+ input.addEventListener('focus', e => {
+  if (!isTouchMobileDateContext()) return;
+  e.preventDefault();
+  input.blur();
+ });
  input.addEventListener('click', e => {
   if (!isTouchMobileDateContext()) return;
   e.preventDefault();
+  e.stopPropagation();
   input.blur();
  }, {passive: false});
 }
@@ -2192,6 +2210,7 @@ function dpSetTab(tab){
 }
 
 function openDatePicker(cfg){
+ if (isTouchMobileDateContext() && DP.open && (Date.now() - lastMobileDateOpenTs < 400)) return;
  DP.cfg = cfg;
  DP.anchor = cfg.anchor;
  $('dpAuto').hidden = !cfg.auto;
