@@ -355,10 +355,13 @@ button{border:0;background:transparent;color:var(--lilac);font:inherit;font-weig
 button:hover{color:var(--blue)}
 button.primary{background:var(--lilac);color:#292b33;padding:7px 13px;border-radius:9px;font-size:13.5px}
 button.primary:hover{background:var(--blue)}
-button.ghost{color:var(--muted);font-size:12.5px;padding:5px 8px;border-radius:7px}
-button.ghost:hover{color:var(--text);background:rgba(255,255,255,.04)}
-button.eye-toggle-btn{padding:6px 8px;justify-content:center}
-button.edit-mode-btn{padding:6px 8px;justify-content:center;border:1px solid transparent;transition:color .15s,background .15s,border-color .15s}
+button.ghost{color:var(--muted);font-size:12.5px;padding:5px 8px;border-radius:7px;-webkit-tap-highlight-color:transparent}
+@media (hover: hover) and (pointer: fine){
+ button.ghost:hover{color:var(--text);background:rgba(255,255,255,.04)}
+}
+button.eye-toggle-btn{padding:6px 8px;justify-content:center;-webkit-tap-highlight-color:transparent}
+button.edit-mode-btn{padding:6px 8px;justify-content:center;border:1px solid transparent;outline:none;-webkit-tap-highlight-color:transparent;transition:color .15s,background .15s,border-color .15s}
+button.edit-mode-btn:focus{outline:none}
 button.edit-mode-btn.active{color:var(--lilac);background:rgba(201,184,237,.14);border-color:rgba(201,184,237,.35)}
 .date-readonly{font-size:13px;color:var(--text);padding:4px 6px;font-variant-numeric:tabular-nums;min-height:27px;display:inline-flex;align-items:center}
 .date-readonly.empty-date{color:var(--muted)}
@@ -2391,6 +2394,7 @@ $('toggleEditListBtn').addEventListener('click', () => {
  $('toggleEditListBtn').setAttribute('aria-pressed', String(listEditMode));
  $('toggleEditListBtn').title = listEditMode ? 'Esci da modalità modifica' : 'Modalità modifica';
  $('toggleEditListBtn').setAttribute('aria-label', listEditMode ? 'Esci da modalità modifica' : 'Modalità modifica');
+ $('toggleEditListBtn').blur();
  if (!listEditMode && DP.open) closeDatePicker();
  render();
 });
