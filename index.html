@@ -781,11 +781,11 @@ button.add-plus-btn:hover{background:var(--blue);color:#292b33}
  <div class="sync-grid">
   <div class="field">
    <label for="ghToken">GitHub Personal Access Token (permesso: <code>gist</code>)</label>
-   <input id="ghToken" type="text" placeholder="ghp_... oppure github_pat_..." autocomplete="one-time-code" spellcheck="false" autocapitalize="off" autocorrect="off" data-lpignore="true" data-form-type="other" style="-webkit-text-security:disc">
+   <input id="ghToken" type="text" placeholder="ghp_... oppure github_pat_..." autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" style="-webkit-text-security:disc">
   </div>
   <div class="field">
    <label for="ghGistId">Gist ID (lascia vuoto la prima volta)</label>
-   <input id="ghGistId" type="text" placeholder="Verrà creato in automatico">
+   <input id="ghGistId" type="text" placeholder="Verrà creato in automatico" autocomplete="off">
   </div>
   <button class="primary" id="saveSyncCfg">Collega</button>
  </div>
@@ -817,7 +817,7 @@ button.add-plus-btn:hover{background:var(--blue);color:#292b33}
      </svg>
      <div class="badge-2026-label">READING<br>CHALLENGE</div>
      <div class="badge-2026-goal-row">
-      <input id="goal" class="goal-badge-input" type="number" min="1" max="500" aria-label="Obiettivo Reading Challenge">
+      <input id="goal" class="goal-badge-input" type="number" min="1" max="500" aria-label="Obiettivo Reading Challenge" autocomplete="off">
       <span class="badge-2026-unit" id="goalBooksWord">libri</span>
      </div>
     </div>
@@ -902,8 +902,8 @@ button.add-plus-btn:hover{background:var(--blue);color:#292b33}
 
  <div id="listBody">
  <div class="add-drawer" id="addDrawer">
-  <div class="field"><label for="newTitle">Titolo del libro</label><input id="newTitle" type="text" placeholder="Cosa leggerai?"></div>
-  <div class="field" style="min-width:68px"><label for="newSecPerPage">sec/pag</label><input id="newSecPerPage" type="number" min="1" max="600" value="19"></div>
+  <div class="field"><label for="newTitle">Titolo del libro</label><input id="newTitle" type="text" placeholder="Cosa leggerai?" autocomplete="off"></div>
+  <div class="field" style="min-width:68px"><label for="newSecPerPage">sec/pag</label><input id="newSecPerPage" type="number" min="1" max="600" value="19" autocomplete="off"></div>
   <div class="field"><label for="newStart">Inizio</label><div class="date-inline"><input id="newStart" type="date"></div></div>
   <div class="field"><label for="newEnd">Fine (opzionale)</label><div class="date-inline"><input id="newEnd" type="date"><button type="button" class="cal-pick-wrap" id="addPickDates" title="Scegli inizio e fine" aria-label="Scegli inizio e fine"></button></div></div>
   <button class="primary" id="addBook">Salva</button>
@@ -1120,15 +1120,12 @@ function addDaysISO(startStr, daysInt){
  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0,10);
 }
 
-// Restituisce il giorno di offset (0 = oggi) per lo slot k-esimo (0 .. totalSlots-1)
-// distribuendo `totalDays` in modo uniforme entro la fine dell'anno senza superare `totalDays`.
 function slotOffsetDay(k, totalSlots, totalDays){
  if (totalSlots <= 0 || totalDays <= 0) return 0;
  const offset = Math.floor((k * totalDays) / totalSlots);
  return Math.min(Math.max(0, totalDays - 1), offset);
 }
 
-// Restituisce il numero di giorni assegnati allo slot k-esimo (0 .. totalSlots-1)
 function slotDurationDays(k, totalSlots, totalDays){
  if (totalSlots <= 0 || totalDays <= 0) return 1;
  const startOff = Math.floor((k * totalDays) / totalSlots);
@@ -1156,7 +1153,7 @@ const eyeOpenIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none"
 const eyeOffIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
 const stopwatchIcon = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="10" y1="2" x2="14" y2="2"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="18" y1="7" x2="20" y2="5"/></svg>`;
 
-const PAGES_PER_PCT = 3; // 300 pagine standard su telefono = 3 pagine ogni 1%
+const PAGES_PER_PCT = 3;
 function formatMinutesLabel(mins){
  const m = Math.max(0, Math.round(mins));
  return m === 1 ? '1 minuto' : `${m} minuti`;
@@ -1200,12 +1197,6 @@ function getBookTiming(b, today, defaultWindowDays, slotInfo = null){
  };
 }
 
-function render(){
- const yr = new Date().getFullYear();
- $('badgeYearLabel').textContent = yr;
- const goal = Math.max(1, Number(state.goal) || 26);
- $('goal').value = goal;
- if (typeof syncGoalWidth === 'function') 
 function applyImportedLeiData(parsed){
  if (!parsed || !Array.isArray(parsed.books)) return false;
  state = {
@@ -1243,7 +1234,12 @@ if (importLeiInput) {
  });
 }
 
-syncGoalWidth();
+function render(){
+ const yr = new Date().getFullYear();
+ $('badgeYearLabel').textContent = yr;
+ const goal = Math.max(1, Number(state.goal) || 26);
+ $('goal').value = goal;
+ if (typeof syncGoalWidth === 'function') syncGoalWidth();
  $('goalBooksWord').textContent = goal === 1 ? 'libro' : 'libri';
 
  const totalDays = daysInYear(yr);
@@ -1339,7 +1335,7 @@ syncGoalWidth();
    item.innerHTML = `
     <div class="active-top">
      <div class="active-title"></div>
-     <div class="active-pct"><span class="active-pct-inline">Da <input type="number" class="active-pct-input" min="0" max="100" step="0.1" aria-label="Percentuale di lettura"><span>%</span></span> a ${fmt(arrivalTargetPct)}%</div>
+     <div class="active-pct"><span class="active-pct-inline">Da <input type="number" class="active-pct-input" min="0" max="100" step="0.1" aria-label="Percentuale di lettura" autocomplete="off"><span>%</span></span> a ${fmt(arrivalTargetPct)}%</div>
     </div>
     <div class="active-time">Oggi ${formatMinutesLabel(todayMins)}, Mancano ${formatMinutesLabel(remainingMins)}</div>
     <div class="active-sub">
@@ -1414,7 +1410,6 @@ syncGoalWidth();
   const isQueued = !b.started && !b.done;
   const gap = Number(b.progress || 0) - timing.targetToday;
   const dueShort = formatShortDate(timing.effectiveEndISO);
-  const hasCustomEnd = Boolean(b.end && !b.done);
 
   const row = document.createElement('div');
   row.className = `book ${isQueued ? 'queued' : ''}`;
@@ -1430,7 +1425,7 @@ syncGoalWidth();
 
   const progressCell = isQueued
    ? `<div><button class="start-btn" data-action="start">Inizia</button></div>`
-   : `<div class="book-progress-row"><div class="book-progress"><input type="number" min="0" max="100" step="0.1" aria-label="% lettura"></div><div class="book-check-col">${b.done ? `<span class="status done mob-inline-check" title="Completato">${checkIcon}</span>` : ''}</div></div>`;
+   : `<div class="book-progress-row"><div class="book-progress"><input type="number" min="0" max="100" step="0.1" aria-label="% lettura" autocomplete="off"></div><div class="book-check-col">${b.done ? `<span class="status done mob-inline-check" title="Completato">${checkIcon}</span>` : ''}</div></div>`;
 
   const statusCell = b.done
    ? `<div class="status done" title="Completato">${checkIcon}</div>`
@@ -1505,6 +1500,7 @@ syncGoalWidth();
     input.type = 'text';
     input.className = 'book-title-input';
     input.value = b.title;
+    input.setAttribute('autocomplete', 'off');
     titleLine.replaceChild(input, titleEl);
     input.focus();
     input.select();
@@ -1530,7 +1526,7 @@ syncGoalWidth();
    timerBtn.addEventListener('click', () => {
     const wrap = document.createElement('span');
     wrap.className = 'timer-edit';
-    wrap.innerHTML = `${stopwatchIcon}<input type="number" min="1" max="600" value="${Math.max(1, Number(b.secPerPage) || 19)}" aria-label="Secondi per pagina"><span>s/pag</span>`;
+    wrap.innerHTML = `${stopwatchIcon}<input type="number" min="1" max="600" value="${Math.max(1, Number(b.secPerPage) || 19)}" aria-label="Secondi per pagina" autocomplete="off"><span>s/pag</span>`;
     titleLine.replaceChild(wrap, timerBtn);
     const tInput = wrap.querySelector('input');
     tInput.focus();
@@ -1574,24 +1570,13 @@ syncGoalWidth();
    }
   };
 
-  const startInput = row.querySelector('input[data-field="start"]');
-  if (startInput) {
-   startInput.value = b.start || '';
-   bindDateInput(startInput, () => b.start || '', handleStartChange);
-  }
-
-  const endInput = row.querySelector('input[data-field="end"]');
-  if (endInput) {
-   endInput.value = displayedEndISO;
-   bindDateInput(endInput, () => displayedEndISO, setCustomEnd);
-  }
-
   const liveEndISO = () => b.end || (b.done ? '' : (b.started && !b.noAutoEnd ? getBookTiming(b, todayISO(), uniformDaysPerRemainingBook, activeSlotByBook.get(b) || null).effectiveEndISO : ''));
   const datesBtn = row.querySelector('[data-picker="dates"]');
-  if (datesBtn) {
-   datesBtn.addEventListener('click', () => openDatePicker({
+  const openRowPicker = (tab) => {
+   if (!datesBtn) return;
+   openDatePicker({
     anchor: datesBtn,
-    tab: 'start',
+    tab: tab || 'start',
     getStart: () => b.start || '',
     getEnd: liveEndISO,
     endIsAuto: () => Boolean(!b.done && b.started && !b.end && !b.noAutoEnd),
@@ -1601,7 +1586,24 @@ syncGoalWidth();
      isActive: () => !(b.end || b.noAutoEnd),
      apply: () => { b.end = ''; b.noAutoEnd = false; save(); }
     }
-   }));
+   });
+  };
+  if (datesBtn) {
+   datesBtn.addEventListener('click', () => openRowPicker('start'));
+  }
+
+  const startInput = row.querySelector('input[data-field="start"]');
+  if (startInput) {
+   startInput.value = b.start || '';
+   bindDateInput(startInput, () => b.start || '', handleStartChange);
+   blockNativeMobileDatePicker(startInput, () => openRowPicker('start'));
+  }
+
+  const endInput = row.querySelector('input[data-field="end"]');
+  if (endInput) {
+   endInput.value = displayedEndISO;
+   bindDateInput(endInput, () => displayedEndISO, setCustomEnd);
+   blockNativeMobileDatePicker(endInput, () => openRowPicker('end'));
   }
 
   const pctInput = row.querySelector('input[type="number"]');
@@ -1685,34 +1687,9 @@ $('toggleAdd').addEventListener('click', () => {
  const drawer = $('addDrawer');
  const isOpen = drawer.classList.toggle('open');
  if (isOpen) {
+  addEndIsAuto = false;
   $('newSecPerPage').value = 19;
-  
-function disableAutofill(root = document){
- root.querySelectorAll('input').forEach(el => {
-  if (!el.hasAttribute('autocomplete')) el.setAttribute('autocomplete', 'one-time-code');
-  el.setAttribute('autocorrect', 'off');
-  el.setAttribute('autocapitalize', 'off');
-  el.setAttribute('spellcheck', 'false');
-  el.setAttribute('data-lpignore', 'true');
-  el.setAttribute('data-1p-ignore', 'true');
-  el.setAttribute('data-bwignore', 'true');
-  el.setAttribute('data-form-type', 'other');
-  if (!el.hasAttribute('name')) {
-   el.setAttribute('name', 'nofill_' + Math.random().toString(36).slice(2, 9));
-  }
- });
-}
-disableAutofill();
-new MutationObserver(muts => {
- muts.forEach(m => m.addedNodes.forEach(n => {
-  if (n.nodeType === 1) {
-   if (n.tagName === 'INPUT') disableAutofill(n.parentElement || document);
-   else if (n.querySelectorAll) disableAutofill(n);
-  }
- }));
-}).observe(document.body, {childList: true, subtree: true});
-
-$('newStart').value = '';
+  $('newStart').value = '';
   $('newEnd').value = '';
   $('newTitle').focus();
  }
@@ -1723,45 +1700,22 @@ $('addBook').addEventListener('click', () => {
  if (!title) { $('newTitle').focus(); return; }
  const secPerPage = Math.max(1, Math.min(600, Number($('newSecPerPage').value) || 19));
  const startVal = $('newStart').value || '';
- const endVal = $('newEnd').value || '';
+ const rawEndVal = $('newEnd').value || '';
+ const endVal = addEndIsAuto ? '' : rawEndVal;
  state.books.push({
   title,
   secPerPage,
   start: startVal,
   end: endVal,
+  noAutoEnd: false,
   progress: 0,
   started: Boolean(startVal),
   done: false
  });
+ addEndIsAuto = false;
  $('newTitle').value = '';
  $('newSecPerPage').value = 19;
- 
-function disableAutofill(root = document){
- root.querySelectorAll('input').forEach(el => {
-  if (!el.hasAttribute('autocomplete')) el.setAttribute('autocomplete', 'one-time-code');
-  el.setAttribute('autocorrect', 'off');
-  el.setAttribute('autocapitalize', 'off');
-  el.setAttribute('spellcheck', 'false');
-  el.setAttribute('data-lpignore', 'true');
-  el.setAttribute('data-1p-ignore', 'true');
-  el.setAttribute('data-bwignore', 'true');
-  el.setAttribute('data-form-type', 'other');
-  if (!el.hasAttribute('name')) {
-   el.setAttribute('name', 'nofill_' + Math.random().toString(36).slice(2, 9));
-  }
- });
-}
-disableAutofill();
-new MutationObserver(muts => {
- muts.forEach(m => m.addedNodes.forEach(n => {
-  if (n.nodeType === 1) {
-   if (n.tagName === 'INPUT') disableAutofill(n.parentElement || document);
-   else if (n.querySelectorAll) disableAutofill(n);
-  }
- }));
-}).observe(document.body, {childList: true, subtree: true});
-
-$('newStart').value = '';
+ $('newStart').value = '';
  $('newEnd').value = '';
  $('addDrawer').classList.remove('open');
  save();
@@ -1829,18 +1783,17 @@ function getTargetPctOnDate(b, iso, defaultWindowDays, slotInfo = null){
  const spanDays = b.end
   ? Math.max(1, dateDiff(startRef, b.end) + 1)
   : (slotInfo && slotInfo.durationDays ? slotInfo.durationDays : Math.max(1, Math.round(defaultWindowDays)));
- const dailyStep = 100 / Math.max(1, spanDays);
  const currentPct = Number(b.progress || 0);
  const todayIso = todayISO();
- 
+
  if (iso >= todayIso) {
- const endRef = b.end || (slotInfo && slotInfo.effectiveEndISO) || addCalendarDaysISO(startRef, spanDays - 1);
- const remainingDays = Math.max(1, dateDiff(todayIso, endRef) + 1);
- const remainingPct = Math.max(0, 100 - currentPct);
- const effectiveDailyStep = remainingPct / remainingDays;
- const daysAhead = Math.max(1, dateDiff(todayIso, iso) + 1);
- return Math.min(100, currentPct + effectiveDailyStep * daysAhead);
-}
+  const endRef = b.end || (slotInfo && slotInfo.effectiveEndISO) || addCalendarDaysISO(startRef, spanDays - 1);
+  const remainingDays = Math.max(1, dateDiff(todayIso, endRef) + 1);
+  const remainingPct = Math.max(0, 100 - currentPct);
+  const effectiveDailyStep = remainingPct / remainingDays;
+  const daysAhead = Math.max(1, dateDiff(todayIso, iso) + 1);
+  return Math.min(100, currentPct + effectiveDailyStep * daysAhead);
+ }
  const totalSpan = b.end
   ? Math.max(1, dateDiff(startRef, b.end) + 1)
   : Math.max(1, defaultWindowDays);
@@ -1855,8 +1808,6 @@ function computePlannedStarts(today, remainingGoalBooks, completedCount, goalCou
  if (futureSlotsNeeded <= 0) return [];
 
  const planned = [];
- // I libri mancanti partono da oggi (o dal giorno dopo l'ultima fine attiva non manuale se presente)
- // mantenendo comunque tutti gli slot entro l'anno corrente (yearEndISO).
  let baseStartISO = today;
  const nonCustomActiveEnds = activeBooks
   .filter(x => !x.timing.isCustomEnd && x.timing.effectiveEndISO && x.timing.effectiveEndISO >= today && x.timing.effectiveEndISO < yearEndISO)
@@ -1893,7 +1844,6 @@ function computePlannedStarts(today, remainingGoalBooks, completedCount, goalCou
 
 function renderCalendar(today, remainingGoalBooks, windowDaysPerBook, activeItems, queuedItems, completedCount = 0, goalCount = 26, availableDaysUntilYearEnd = 24, yearEndISO = `${new Date().getFullYear()}-12-31`){
  const grid = $('calGrid');
- const weekdaysEl = $('calWeekdays');
  if (!grid) return;
  const y = calCursor.getFullYear();
  const m = calCursor.getMonth();
@@ -2044,7 +1994,6 @@ function renderCalendar(today, remainingGoalBooks, windowDaysPerBook, activeItem
   grid.appendChild(dayEl);
  }
 
- // Pannello di dettaglio (solo vista compatta)
  const detailEl = $('calDetail');
  if (calCompact) {
   if (!calEventsByDate.has(calSelectedISO)) {
@@ -2170,8 +2119,6 @@ $('calViewWeekBtn').addEventListener('click', () => setCalView('week'));
 $('calViewCompactBtn').classList.toggle('active', calView === 'compact');
 $('calViewMonthBtn').classList.toggle('active', calView === 'month');
 
-/* Campi data digitati: si salva quando si esce dal campo (o con Invio),
-   non a ogni cifra, altrimenti il render() ricostruisce la riga e il campo perde il focus. */
 function bindDateInput(input, getStored, commit){
  let dirty = false;
  const flush = () => {
@@ -2191,7 +2138,6 @@ function bindDateInput(input, getStored, commit){
    const r = rt.closest('.book');
    if (r) refocus = {idx: r.dataset.idx, field: rt.dataset.field};
   }
-  // Chrome sposta il focus tra i segmenti (mese/giorno/anno): si salva solo se il campo è stato davvero lasciato
   setTimeout(() => {
    if (document.activeElement === input) return;
    flush();
@@ -2204,6 +2150,26 @@ function bindDateInput(input, getStored, commit){
  input.addEventListener('keydown', e => {
   if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
  });
+}
+
+const isTouchMobileDateContext = () =>
+ ('ontouchstart' in window || navigator.maxTouchPoints > 0) &&
+ window.matchMedia('(max-width: 840px)').matches;
+
+function blockNativeMobileDatePicker(input, onMobileTap){
+ if (!input) return;
+ const handler = e => {
+  if (!isTouchMobileDateContext()) return;
+  e.preventDefault();
+  input.blur();
+  if (typeof onMobileTap === 'function') onMobileTap();
+ };
+ input.addEventListener('pointerdown', handler, {passive: false});
+ input.addEventListener('click', e => {
+  if (!isTouchMobileDateContext()) return;
+  e.preventDefault();
+  input.blur();
+ }, {passive: false});
 }
 
 /* Selettore date personalizzato: Inizio, Fine e Auto in un unico calendario */
@@ -2347,17 +2313,57 @@ window.addEventListener('scroll', () => {
  if (DP.open && !window.matchMedia('(max-width:840px)').matches) closeDatePicker();
 }, true);
 
+function computeAddAutoEndISO(startVal){
+ const yr = new Date().getFullYear();
+ const yearEndISO = `${yr}-12-31`;
+ const today = todayISO();
+ const baseStart = startVal || today;
+ const goal = Math.max(1, Number(state.goal) || 26);
+ const completed = state.books.filter(b => b.done).length;
+ const remainingGoalBooks = Math.max(1, goal - completed);
+ const availableDays = Math.max(1, dateDiff(today, yearEndISO) + 1);
+ const spanDays = Math.max(1, Math.round(availableDays / remainingGoalBooks));
+ const rawEnd = addDaysISO(baseStart, Math.max(0, spanDays - 1));
+ return rawEnd > yearEndISO ? yearEndISO : rawEnd;
+}
+
+let addEndIsAuto = false;
+
 const addPickBtn = $('addPickDates');
 addPickBtn.innerHTML = calWhiteIcon;
-addPickBtn.addEventListener('click', () => openDatePicker({
+const openAddPicker = (tab) => openDatePicker({
  anchor: addPickBtn,
- tab: 'start',
+ tab: tab || 'start',
  getStart: () => $('newStart').value,
  getEnd: () => $('newEnd').value,
- setStart: v => { $('newStart').value = v; },
- setEnd: v => { $('newEnd').value = v; },
- auto: null
-}));
+ endIsAuto: () => Boolean(addEndIsAuto && $('newEnd').value),
+ setStart: v => {
+  $('newStart').value = v;
+  if (addEndIsAuto) {
+   $('newEnd').value = computeAddAutoEndISO(v);
+  }
+ },
+ setEnd: v => {
+  addEndIsAuto = false;
+  $('newEnd').value = v;
+ },
+ auto: {
+  isActive: () => Boolean(addEndIsAuto && $('newEnd').value),
+  apply: () => {
+   addEndIsAuto = true;
+   $('newEnd').value = computeAddAutoEndISO($('newStart').value);
+  }
+ }
+});
+addPickBtn.addEventListener('click', () => openAddPicker('start'));
+$('newStart').addEventListener('change', () => {
+ if (addEndIsAuto) $('newEnd').value = computeAddAutoEndISO($('newStart').value);
+});
+$('newEnd').addEventListener('change', () => {
+ addEndIsAuto = false;
+});
+blockNativeMobileDatePicker($('newStart'), () => openAddPicker('start'));
+blockNativeMobileDatePicker($('newEnd'), () => openAddPicker('end'));
 
 /* Mostra / nascondi la lista di lettura */
 $('toggleEditListBtn').addEventListener('click', () => {
@@ -2400,32 +2406,6 @@ function syncGoalWidth(){
 }
 $('goal').addEventListener('input', syncGoalWidth);
 
-
-function disableAutofill(root = document){
- root.querySelectorAll('input').forEach(el => {
-  if (!el.hasAttribute('autocomplete')) el.setAttribute('autocomplete', 'one-time-code');
-  el.setAttribute('autocorrect', 'off');
-  el.setAttribute('autocapitalize', 'off');
-  el.setAttribute('spellcheck', 'false');
-  el.setAttribute('data-lpignore', 'true');
-  el.setAttribute('data-1p-ignore', 'true');
-  el.setAttribute('data-bwignore', 'true');
-  el.setAttribute('data-form-type', 'other');
-  if (!el.hasAttribute('name')) {
-   el.setAttribute('name', 'nofill_' + Math.random().toString(36).slice(2, 9));
-  }
- });
-}
-disableAutofill();
-new MutationObserver(muts => {
- muts.forEach(m => m.addedNodes.forEach(n => {
-  if (n.nodeType === 1) {
-   if (n.tagName === 'INPUT') disableAutofill(n.parentElement || document);
-   else if (n.querySelectorAll) disableAutofill(n);
-  }
- }));
-}).observe(document.body, {childList: true, subtree: true});
-
 $('newStart').value = '';
 render();
 
@@ -2450,7 +2430,6 @@ try {
 const PAGES_STATIC_JSON_URL = './lei-data.json';
 
 async function fetchRemoteLeiStatic(){
- // 1. Prima prova a leggere ./lei-data.json pubblicato insieme a index.html su GitHub Pages
  try {
   const pageRes = await fetch(`${PAGES_STATIC_JSON_URL}?t=${Date.now()}`, {cache: 'no-store'});
   if (pageRes.ok) {
@@ -2463,7 +2442,6 @@ async function fetchRemoteLeiStatic(){
   }
  } catch {}
 
- // 2. Fallback: se configurato un Gist ID (tramite ?gist=... o syncCfg), prova a leggerlo
  const gistId = (syncCfg && syncCfg.gistId) || (new URLSearchParams(window.location.search).get('gist')) || '';
  if (!gistId) return remoteLeiState || null;
  try {
@@ -2636,72 +2614,12 @@ function buildMyExactPageHTML(){
   clone.querySelectorAll('.table-header').forEach(th => { th.style.display = 'none'; });
   clone.querySelectorAll('.book').forEach(bk => {
    bk.style.gridTemplateColumns = 'minmax(0,1fr) auto';
-   bk.style.gridTemplateColumns = 'minmax(0,1fr) auto'; bk.style.gridTemplateAreas = '"title actions" "dates progress" "status status"';
+   bk.style.gridTemplateAreas = '"title actions" "dates progress" "status status"';
    bk.style.gap = '8px';
    bk.style.padding = '11px 12px';
   });
  }
  return `<div class="exact-page-preview">${clone.innerHTML}</div>`;
-}
-
-function renderStaticLeiView(data){
- const d = data || state;
- const books = Array.isArray(d.books) ? d.books : [];
- const goal = Math.max(1, Number(d.goal) || 26);
- const doneBooks = books.filter(b => b.done);
- const readingBooks = books.filter(b => b.started && !b.done);
- const queuedBooks = books.filter(b => !b.started && !b.done);
- const pct = Math.min(100, Math.round((doneBooks.length / goal) * 100));
-
- const renderStaticRows = (list, type) => {
-  if (!list.length) return `<div class="static-row-meta">Nessun libro in questa sezione.</div>`;
-  return `<div class="static-list">${list.map(b => {
-   const dates = (b.start || b.end)
-    ? `${b.start ? 'Inizio: ' + formatDisplayDate(b.start) : ''}${b.start && b.end ? ' · ' : ''}${b.end ? 'Fine: ' + formatDisplayDate(b.end) : ''}`
-    : 'Nessuna data';
-   const badge = type === 'done'
-    ? `<span class="static-badge done">✓ Completato</span>`
-    : type === 'reading'
-      ? `<span class="static-badge">${fmt(b.progress || 0)}%</span>`
-      : `<span class="static-badge queue">Da leggere</span>`;
-   return `<div class="static-row">
-    <div>
-     <div class="static-row-title">${escapeHtml(b.title)}</div>
-     <div class="static-row-meta">${dates}</div>
-    </div>
-    ${badge}
-   </div>`;
-  }).join('')}</div>`;
- };
-
- return `
-  <div class="static-kpis">
-   <div class="static-kpi">
-    <div class="static-kpi-lbl">Obiettivo ${d.year || new Date().getFullYear()}</div>
-    <div class="static-kpi-val">${doneBooks.length} / ${goal} (${pct}%)</div>
-   </div>
-   <div class="static-kpi">
-    <div class="static-kpi-lbl">In lettura</div>
-    <div class="static-kpi-val">${readingBooks.length}</div>
-   </div>
-   <div class="static-kpi">
-    <div class="static-kpi-lbl">In coda</div>
-    <div class="static-kpi-val">${queuedBooks.length}</div>
-   </div>
-  </div>
-  <div>
-   <div class="static-group-title">In lettura (${readingBooks.length})</div>
-   ${renderStaticRows(readingBooks, 'reading')}
-  </div>
-  <div>
-   <div class="static-group-title">Completati (${doneBooks.length})</div>
-   ${renderStaticRows(doneBooks, 'done')}
-  </div>
-  <div>
-   <div class="static-group-title">Da leggere (${queuedBooks.length})</div>
-   ${renderStaticRows(queuedBooks, 'queue')}
-  </div>
- `;
 }
 
 function openProfileModal(who){
@@ -2798,7 +2716,6 @@ $('profDownloadHtmlBtn').addEventListener('click', () => {
  URL.revokeObjectURL(a.href);
 });
 
-/* Controlla se la pagina è stata aperta tramite link condiviso (#share=...) */
 function checkIncomingShareHash(){
  const h = window.location.hash || '';
  if (!h.includes('share=') || !h.includes('d=')) return;
