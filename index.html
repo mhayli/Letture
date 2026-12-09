@@ -781,7 +781,7 @@ button.add-plus-btn:hover{background:var(--blue);color:#292b33}
  <div class="sync-grid">
   <div class="field">
    <label for="ghToken">GitHub Personal Access Token (permesso: <code>gist</code>)</label>
-   <input id="ghToken" type="text" placeholder="ghp_... oppure github_pat_..." autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" data-lpignore="true" data-form-type="other" style="-webkit-text-security:disc">
+   <input id="ghToken" type="text" placeholder="ghp_... oppure github_pat_..." autocomplete="one-time-code" spellcheck="false" autocapitalize="off" autocorrect="off" data-lpignore="true" data-form-type="other" style="-webkit-text-security:disc">
   </div>
   <div class="field">
    <label for="ghGistId">Gist ID (lascia vuoto la prima volta)</label>
@@ -1832,10 +1832,15 @@ function getTargetPctOnDate(b, iso, defaultWindowDays, slotInfo = null){
  const dailyStep = 100 / Math.max(1, spanDays);
  const currentPct = Number(b.progress || 0);
  const todayIso = todayISO();
+ 
  if (iso >= todayIso) {
-  const daysAhead = Math.max(1, dateDiff(todayIso, iso) + 1);
-  return Math.min(100, currentPct + dailyStep * daysAhead);
- }
+ const endRef = b.end || (slotInfo && slotInfo.effectiveEndISO) || addCalendarDaysISO(startRef, spanDays - 1);
+ const remainingDays = Math.max(1, dateDiff(todayIso, endRef) + 1);
+ const remainingPct = Math.max(0, 100 - currentPct);
+ const effectiveDailyStep = remainingPct / remainingDays;
+ const daysAhead = Math.max(1, dateDiff(todayIso, iso) + 1);
+ return Math.min(100, currentPct + effectiveDailyStep * daysAhead);
+}
  const totalSpan = b.end
   ? Math.max(1, dateDiff(startRef, b.end) + 1)
   : Math.max(1, defaultWindowDays);
