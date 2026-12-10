@@ -35,16 +35,18 @@ input[type=number] { -moz-appearance: textfield; }
 .sr-only{
   position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0;
 }
-.sync-pill{
-  font-size:12px;color:var(--muted);background:transparent;
-  padding:4px 6px;border:0;display:inline-flex;align-items:center;justify-content:center;
+.sync-pill{display:none !important}
+#toggleSyncBtn{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:6px 8px;border-radius:7px;color:var(--muted);
+  background:transparent !important;
+  -webkit-tap-highlight-color:transparent;
+  transition:color .15s;
 }
-.sync-pill.ok{color:var(--blue)}
-.sync-pill.err{color:var(--rose)}
-.sync-pill.busy{color:var(--lilac)}
-.sync-pill .world-slash{display:none}
-.sync-pill.local-only .world-slash{display:inline}
-#toggleSyncBtn{display:inline-flex;align-items:center;justify-content:center;padding:6px 8px}
+#toggleSyncBtn:hover{background:transparent !important;color:var(--text)}
+#toggleSyncBtn.sync-ok{color:var(--blue);background:transparent !important}
+#toggleSyncBtn.sync-err{color:var(--rose);background:transparent !important}
+#toggleSyncBtn.sync-busy{color:var(--lilac);background:transparent !important}
 
 .top-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:18px;align-items:stretch}
 .metric,.section{background:var(--panel);border-radius:16px;padding:18px 20px}
@@ -154,13 +156,14 @@ input[type=number] { -moz-appearance: textfield; }
 }
 .active-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .active-title{font-weight:600;font-size:clamp(14.5px,0.3vw + 13.8px,16px);overflow-wrap:anywhere}
-.active-pct{font-size:clamp(13.5px,0.25vw + 13px,14.5px);font-weight:600;color:var(--blue);white-space:nowrap;display:inline-flex;align-items:baseline;gap:4px}
-.active-pct-inline{display:inline-flex;align-items:baseline;gap:1px;color:var(--muted);font-weight:400}
+.active-pct{font-size:clamp(13.5px,0.25vw + 13px,14.5px);font-weight:600;color:var(--blue);white-space:nowrap;display:inline-flex;align-items:baseline;gap:7px}
+.active-pct-inline{display:inline-flex;align-items:baseline;gap:0;color:var(--muted);font-weight:400}
+.active-pct-arrival{display:inline-flex;align-items:baseline;gap:0}
 .active-pct-input{
-  width:auto;min-width:2ch;max-width:5ch;field-sizing:content;
+  width:1ch;min-width:1ch;max-width:5ch;
   font:inherit;font-weight:600;color:var(--text);
   background:transparent;border:0;border-radius:6px;
-  padding:1px 2px;text-align:left;font-variant-numeric:tabular-nums;
+  padding:1px 0;margin:0;text-align:left;font-variant-numeric:tabular-nums;
   outline:none;transition:background .15s,color .15s;
 }
 .active-pct-input:hover{background:rgba(255,255,255,.04)}
@@ -435,12 +438,9 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
 .book-title:hover{color:var(--blue);border-bottom-color:var(--blue)}
 .book-title-input{width:100%;font-weight:550;padding:2px}
 .book-meta{font-size:clamp(12px,0.2vw + 11.5px,13px);color:var(--muted);margin-top:2px}
-.book-progress input{width:50px;text-align:center}
+.book-progress input{width:3.4ch;min-width:3.4ch;max-width:3.6ch;padding:4px 2px;text-align:center;font-variant-numeric:tabular-nums}
 
-.badge-queued{
-  display:inline-block;font-size:11px;color:var(--muted);
-  background:rgba(255,255,255,.05);padding:2px 7px;border-radius:99px;
-}
+.status.queued{color:var(--muted)}
 .status-group{display:flex;flex-direction:column;min-width:0}
 .status{font-size:clamp(12.5px,0.2vw + 12px,13.5px);color:var(--blue);font-weight:500;display:inline-flex;align-items:center;gap:5px}
 .status.late{color:var(--rose)}
@@ -529,7 +529,7 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
  .book-check-col .status.done{
   display:inline-flex;align-items:center;justify-content:center;
  }
- .book-progress input{width:40px;font-size:13.5px;padding:2px 0;text-align:right;font-variant-numeric:tabular-nums}
+ .book-progress input{width:3.3ch;min-width:3.3ch;max-width:3.5ch;font-size:13.5px;padding:2px 0;text-align:right;font-variant-numeric:tabular-nums}
  .book-status-cell{
   grid-area:status;
   display:block !important;
@@ -543,7 +543,14 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
  .add-drawer .primary{grid-column:1/-1;justify-self:start}
 }
 @media(min-width:841px){
+ .book.done-view:not(.edit-mode) .book-progress-row{display:contents}
+ .book.done-view:not(.edit-mode) .book-check-col{display:none !important}
  .mob-inline-check{display:none !important}
+}
+@media(max-width:840px){
+ .book.done-view:not(.edit-mode) .book-progress-cell::before{content:"" !important;display:none !important}
+ .book.done-view:not(.edit-mode) .book-progress-row{display:flex !important;justify-content:flex-end;align-items:center;min-height:24px}
+ .book.done-view:not(.edit-mode) .book-progress{display:none !important}
 }
 
 .profile-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -660,11 +667,24 @@ button.add-plus-btn{
   .exact-page-preview .book-check-col{
     display:flex !important;align-items:center;justify-content:center;min-height:24px;
   }
+  .exact-page-preview .book-check-col .mob-inline-check{
+    display:inline-flex !important;align-items:center;justify-content:center;
+  }
+  .exact-page-preview .book.done-view:not(.edit-mode) .book-progress-cell::before{
+    content:"" !important;display:none !important;
+  }
+  .exact-page-preview .book.done-view:not(.edit-mode) .book-progress-row{
+    display:flex !important;justify-content:flex-end;align-items:center;min-height:24px;
+  }
+  .exact-page-preview .book.done-view:not(.edit-mode) .book-progress{
+    display:none !important;
+  }
   .exact-page-preview .book-status-cell{
     grid-area:status;
     display:block !important;
     padding-top:4px;
   }
+  .exact-page-preview .book-status-cell .status.done{display:none !important}
   .exact-page-preview .book-status-cell .status-group{
     display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;width:100%;
   }
@@ -775,7 +795,7 @@ button.add-plus-btn{
   <button type="button" class="profile-btn" id="openProfileLei" title="Apri scheda statica 👩🏻‍🦰" aria-label="Profilo 👩🏻‍🦰">
    <span class="p-emoji">👩🏻‍🦰</span>
   </button>
-  <span class="sync-pill local-only" id="syncPill" title="Solo locale" aria-label="Solo locale"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><line class="world-slash" x1="3" y1="3" x2="21" y2="21"/></svg><span id="syncText" class="sr-only">Solo locale</span></span>
+
   <button class="ghost" id="toggleSyncBtn" title="Sync GitHub" aria-label="Sync GitHub"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></button>
  </div>
 </header>
@@ -1008,12 +1028,15 @@ try {
 let pushTimer = null;
 
 function setSyncStatus(mode, text){
- const pill = $('syncPill');
- const isLocal = !mode && (!text || /solo locale/i.test(text));
- pill.className = 'sync-pill' + (mode ? ' ' + mode : '') + (isLocal ? ' local-only' : '');
- $('syncText').textContent = text;
- pill.title = text;
- pill.setAttribute('aria-label', text);
+ const btn = $('toggleSyncBtn');
+ if (!btn) return;
+ btn.classList.remove('sync-ok', 'sync-err', 'sync-busy');
+ if (mode === 'ok') btn.classList.add('sync-ok');
+ else if (mode === 'err') btn.classList.add('sync-err');
+ else if (mode === 'busy') btn.classList.add('sync-busy');
+ const label = text ? `Sync GitHub (${text})` : 'Sync GitHub';
+ btn.title = label;
+ btn.setAttribute('aria-label', label);
 }
 
 async function pullFromGist(quiet = false){
@@ -1161,9 +1184,10 @@ const eyeOffIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" 
 const stopwatchIcon = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="10" y1="2" x2="14" y2="2"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="18" y1="7" x2="20" y2="5"/></svg>`;
 
 const PAGES_PER_PCT = 3;
+const clockIcon = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1.5px;margin-right:3px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
 function formatMinutesLabel(mins){
  const m = Math.max(0, Math.round(mins));
- return m === 1 ? '1 minuto' : `${m} minuti`;
+ return `${m}'`;
 }
 
 function getBookTiming(b, today, defaultWindowDays, slotInfo = null){
@@ -1342,9 +1366,9 @@ function render(){
    item.innerHTML = `
     <div class="active-top">
      <div class="active-title"></div>
-     <div class="active-pct"><span class="active-pct-inline">Da <input type="number" class="active-pct-input" min="0" max="100" step="0.1" aria-label="Percentuale di lettura" autocomplete="off"><span>%</span></span> a ${fmt(arrivalTargetPct)}%</div>
+     <div class="active-pct"><span class="active-pct-inline"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Partenza" title="Partenza" style="vertical-align:-1px;margin-right:3px"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg><input type="number" class="active-pct-input" min="0" max="100" step="0.1" aria-label="Percentuale di lettura" autocomplete="off"><span>%</span></span><span class="active-pct-arrival"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Arrivo" title="Arrivo" style="vertical-align:-1px;margin-right:3px"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>${fmt(arrivalTargetPct)}%</span></div>
     </div>
-    <div class="active-time">Oggi ${formatMinutesLabel(todayMins)}, Mancano ${formatMinutesLabel(remainingMins)}</div>
+    <div class="active-time">${clockIcon}Oggi ${formatMinutesLabel(todayMins)}, (${formatMinutesLabel(remainingMins)} alla fine)</div>
     <div class="active-sub">
      <span>${labelDue}</span>
      <span class="active-state ${isBehind ? 'late' : ''}">${isBehind ? 'Da recuperare' : 'In linea'}</span>
@@ -1355,8 +1379,11 @@ function render(){
    const pctField = item.querySelector('.active-pct-input');
    pctField.value = b.progress ?? 0;
    const syncPctWidth = () => {
-    const len = String(pctField.value || '0').length;
-    pctField.style.width = `${Math.max(2, Math.min(5, len + 0.4))}ch`;
+    const raw = String(pctField.value ?? '0');
+    const len = Math.max(1, raw.length);
+    const hasSep = raw.includes('.') || raw.includes(',');
+    const widthCh = hasSep ? (len - 0.35) : (len + 0.05);
+    pctField.style.width = `${Math.max(1.05, Math.min(4.8, widthCh))}ch`;
    };
    syncPctWidth();
    pctField.addEventListener('input', syncPctWidth);
@@ -1419,7 +1446,7 @@ function render(){
   const dueShort = formatShortDate(timing.effectiveEndISO);
 
   const row = document.createElement('div');
-  row.className = `book ${isQueued ? 'queued' : ''}`;
+  row.className = `book ${isQueued ? 'queued' : ''} ${b.done ? 'done-view' : ''} ${listEditMode ? 'edit-mode' : ''}`;
   row.dataset.idx = idx;
 
   const metaText = b.done
@@ -1432,20 +1459,17 @@ function render(){
 
   const progressCell = isQueued
    ? `<div><button class="start-btn" data-action="start">Inizia</button></div>`
-   : `<div class="book-progress-row"><div class="book-progress"><input type="number" min="0" max="100" step="0.1" aria-label="% lettura" autocomplete="off"></div><div class="book-check-col">${b.done ? `<span class="status done mob-inline-check" title="Completato">${checkIcon}</span>` : ''}</div></div>`;
+   : (b.done && !listEditMode)
+     ? `<div class="book-progress-row"><div class="book-progress"></div><div class="book-check-col"><span class="status done mob-inline-check" title="Completato">${checkIcon}</span></div></div>`
+     : `<div class="book-progress-row"><div class="book-progress"><input type="number" min="0" max="100" step="0.1" aria-label="% lettura" autocomplete="off"></div><div class="book-check-col">${b.done ? `<span class="status done mob-inline-check" title="Completato">${checkIcon}</span>` : ''}</div></div>`;
 
   const statusCell = b.done
    ? `<div class="status done" title="Completato">${checkIcon}</div>`
    : isQueued
-     ? `<span class="badge-queued">Da leggere</span>`
+     ? `<div class="status queued">Da leggere</div>`
      : `<div class="status ${gap < -5 ? 'late' : ''}">${gap >= -5 ? 'In linea' : 'Da recuperare'}</div><div class="book-meta">Arrivo: ${fmt(Math.min(100, Number(b.progress || 0) + (100 / Math.max(1, timing.spanDays))))}%</div>`;
 
-  const reorderControls = isQueued
-   ? `<div class="queue-move">
-       <button class="move-btn" data-action="up" title="Sposta su" aria-label="Sposta su">▴</button>
-       <button class="move-btn" data-action="down" title="Sposta giù" aria-label="Sposta giù">▾</button>
-      </div>`
-   : '';
+  const reorderControls = '';
 
   const displayedEndISO = b.end || (b.done ? '' : (b.started && !b.noAutoEnd ? timing.effectiveEndISO : ''));
   const datesPickerBtn = listEditMode
