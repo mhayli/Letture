@@ -438,7 +438,7 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
 .book-title:hover{color:var(--blue);border-bottom-color:var(--blue)}
 .book-title-input{width:100%;font-weight:550;padding:2px}
 .book-meta{font-size:clamp(12px,0.2vw + 11.5px,13px);color:var(--muted);margin-top:2px}
-.book-progress input{width:3.4ch;min-width:3.4ch;max-width:3.6ch;padding:4px 2px;text-align:center;font-variant-numeric:tabular-nums}
+.book-progress input{width:4.8ch;min-width:4.8ch;max-width:5.4ch;font-size:13px;padding:4px 3px;text-align:center;font-variant-numeric:tabular-nums}
 
 .status.queued{color:var(--muted)}
 .status-group{display:flex;flex-direction:column;min-width:0}
@@ -502,7 +502,11 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
   display:flex;
   align-items:center;
  }
- .book-dates-row input[type=date]{font-size:12px;padding:2px 0;max-width:104px}
+ .book-dates-row input[type=date],
+ .book-dates-row .mob-date-input{font-size:12px;padding:2px 0;max-width:96px;width:96px;font-variant-numeric:tabular-nums;cursor:pointer}
+ .mob-date-input{font-size:12px;padding:2px 0;font-variant-numeric:tabular-nums;cursor:pointer;color:var(--text)}
+ .mob-date-input::placeholder{color:var(--muted);opacity:1}
+ input[type=date]{-webkit-appearance:none;appearance:none}
  .book-progress-cell{
   grid-area:progress;
   display:flex !important;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:3px;
@@ -1368,7 +1372,7 @@ function render(){
      <div class="active-title"></div>
      <div class="active-pct"><span class="active-pct-inline"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Partenza" title="Partenza" style="vertical-align:-1px;margin-right:3px"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg><input type="number" class="active-pct-input" min="0" max="100" step="0.1" aria-label="Percentuale di lettura" autocomplete="off"><span>%</span></span><span class="active-pct-arrival"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Arrivo" title="Arrivo" style="vertical-align:-1px;margin-right:3px"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>${fmt(arrivalTargetPct)}%</span></div>
     </div>
-    <div class="active-time">${clockIcon}Oggi ${formatMinutesLabel(todayMins)}, (${formatMinutesLabel(remainingMins)} alla fine)</div>
+    <div class="active-time">${clockIcon}Oggi ${formatMinutesLabel(todayMins)} (${formatMinutesLabel(remainingMins)} alla fine)</div>
     <div class="active-sub">
      <span>${labelDue}</span>
      <span class="active-state ${isBehind ? 'late' : ''}">${isBehind ? 'Da recuperare' : 'In linea'}</span>
@@ -1481,12 +1485,17 @@ function render(){
    ? `<button type="button" class="timer-btn" data-action="edit-timer" title="Secondi per pagina (${secVal}s/pag) — clicca per modificare" aria-label="Modifica secondi per pagina">${stopwatchIcon}</button>`
    : '';
 
+  const isMobDate = isTouchMobileDateContext();
   const startFieldHTML = listEditMode
-   ? `<input type="date" data-field="start" aria-label="Inizio">`
+   ? (isMobDate
+      ? `<input type="text" readonly class="mob-date-input" data-field="start" placeholder="gg/mm/aaaa" aria-label="Inizio">`
+      : `<input type="date" data-field="start" aria-label="Inizio">`)
    : `<span class="date-readonly ${b.start ? '' : 'empty-date'}">${formatDisplayDate(b.start)}</span>`;
 
   const endFieldHTML = listEditMode
-   ? `<input type="date" data-field="end" aria-label="Fine">${datesPickerBtn}`
+   ? (isMobDate
+      ? `<input type="text" readonly class="mob-date-input" data-field="end" placeholder="gg/mm/aaaa" aria-label="Fine">${datesPickerBtn}`
+      : `<input type="date" data-field="end" aria-label="Fine">${datesPickerBtn}`)
    : `<span class="date-readonly ${displayedEndISO ? '' : 'empty-date'}">${formatDisplayDate(displayedEndISO)}</span>`;
 
   const deleteBtnHTML = listEditMode
@@ -1625,16 +1634,26 @@ function render(){
 
   const startInput = row.querySelector('input[data-field="start"]');
   if (startInput) {
-   startInput.value = b.start || '';
-   bindDateInput(startInput, () => b.start || '', handleStartChange);
-   blockNativeMobileDatePicker(startInput, () => openRowPicker('start'));
+   if (isMobDate) {
+    startInput.value = b.start ? formatDisplayDate(b.start) : '';
+    startInput.addEventListener('click', () => openRowPicker('start'));
+   } else {
+    startInput.value = b.start || '';
+    bindDateInput(startInput, () => b.start || '', handleStartChange);
+    blockNativeMobileDatePicker(startInput, () => openRowPicker('start'));
+   }
   }
 
   const endInput = row.querySelector('input[data-field="end"]');
   if (endInput) {
-   endInput.value = displayedEndISO;
-   bindDateInput(endInput, () => displayedEndISO, setCustomEnd);
-   blockNativeMobileDatePicker(endInput, () => openRowPicker('end'));
+   if (isMobDate) {
+    endInput.value = displayedEndISO ? formatDisplayDate(displayedEndISO) : '';
+    endInput.addEventListener('click', () => openRowPicker('end'));
+   } else {
+    endInput.value = displayedEndISO;
+    bindDateInput(endInput, () => displayedEndISO, setCustomEnd);
+    blockNativeMobileDatePicker(endInput, () => openRowPicker('end'));
+   }
   }
 
   const pctInput = row.querySelector('input[type="number"]');
@@ -1705,6 +1724,27 @@ $('goal').addEventListener('change', e => {
  save();
 });
 
+function getAddDateISO(el){
+ if (!el) return '';
+ return el.type === 'text' ? (el.dataset.iso || '') : (el.value || '');
+}
+function setAddDateISO(el, iso){
+ if (!el) return;
+ el.dataset.iso = iso || '';
+ if (isTouchMobileDateContext()) {
+  el.type = 'text';
+  el.readOnly = true;
+  el.placeholder = 'gg/mm/aaaa';
+  el.classList.add('mob-date-input');
+  el.value = iso ? formatDisplayDate(iso) : '';
+ } else {
+  el.type = 'date';
+  el.readOnly = false;
+  el.classList.remove('mob-date-input');
+  el.value = iso || '';
+ }
+}
+
 $('toggleAdd').addEventListener('click', () => {
  if (!listOpen) {
   listOpen = true;
@@ -1720,8 +1760,8 @@ $('toggleAdd').addEventListener('click', () => {
  if (isOpen) {
   addEndIsAuto = false;
   $('newSecPerPage').value = 19;
-  $('newStart').value = '';
-  $('newEnd').value = '';
+  setAddDateISO($('newStart'), '');
+  setAddDateISO($('newEnd'), '');
   $('newTitle').focus();
  }
 });
@@ -1730,8 +1770,8 @@ $('addBook').addEventListener('click', () => {
  const title = $('newTitle').value.trim();
  if (!title) { $('newTitle').focus(); return; }
  const secPerPage = Math.max(1, Math.min(600, Number($('newSecPerPage').value) || 19));
- const startVal = $('newStart').value || '';
- const rawEndVal = $('newEnd').value || '';
+ const startVal = getAddDateISO($('newStart'));
+ const rawEndVal = getAddDateISO($('newEnd'));
  const endVal = addEndIsAuto ? '' : rawEndVal;
  state.books.push({
   title,
@@ -1746,8 +1786,8 @@ $('addBook').addEventListener('click', () => {
  addEndIsAuto = false;
  $('newTitle').value = '';
  $('newSecPerPage').value = 19;
- $('newStart').value = '';
- $('newEnd').value = '';
+ setAddDateISO($('newStart'), '');
+ setAddDateISO($('newEnd'), '');
  $('addDrawer').classList.remove('open');
  save();
 });
@@ -2384,33 +2424,39 @@ addPickBtn.innerHTML = calWhiteIcon;
 const openAddPicker = (tab) => openDatePicker({
  anchor: addPickBtn,
  tab: tab || 'start',
- getStart: () => $('newStart').value,
- getEnd: () => $('newEnd').value,
- endIsAuto: () => Boolean(addEndIsAuto && $('newEnd').value),
+ getStart: () => getAddDateISO($('newStart')),
+ getEnd: () => getAddDateISO($('newEnd')),
+ endIsAuto: () => Boolean(addEndIsAuto && getAddDateISO($('newEnd'))),
  setStart: v => {
-  $('newStart').value = v;
+  setAddDateISO($('newStart'), v);
   if (addEndIsAuto) {
-   $('newEnd').value = computeAddAutoEndISO(v);
+   setAddDateISO($('newEnd'), computeAddAutoEndISO(v));
   }
  },
  setEnd: v => {
   addEndIsAuto = false;
-  $('newEnd').value = v;
+  setAddDateISO($('newEnd'), v);
  },
  auto: {
-  isActive: () => Boolean(addEndIsAuto && $('newEnd').value),
+  isActive: () => Boolean(addEndIsAuto && getAddDateISO($('newEnd'))),
   apply: () => {
    addEndIsAuto = true;
-   $('newEnd').value = computeAddAutoEndISO($('newStart').value);
+   setAddDateISO($('newEnd'), computeAddAutoEndISO(getAddDateISO($('newStart'))));
   }
  }
 });
 addPickBtn.addEventListener('click', () => openAddPicker('start'));
 $('newStart').addEventListener('change', () => {
- if (addEndIsAuto) $('newEnd').value = computeAddAutoEndISO($('newStart').value);
+ if (addEndIsAuto) setAddDateISO($('newEnd'), computeAddAutoEndISO(getAddDateISO($('newStart'))));
 });
 $('newEnd').addEventListener('change', () => {
  addEndIsAuto = false;
+});
+$('newStart').addEventListener('click', () => {
+ if (isTouchMobileDateContext()) openAddPicker('start');
+});
+$('newEnd').addEventListener('click', () => {
+ if (isTouchMobileDateContext()) openAddPicker('end');
 });
 blockNativeMobileDatePicker($('newStart'), () => openAddPicker('start'));
 blockNativeMobileDatePicker($('newEnd'), () => openAddPicker('end'));
