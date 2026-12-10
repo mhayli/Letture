@@ -560,12 +560,16 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
 
 .list-title-group{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}
 button.add-plus-btn{
-  background:var(--lilac);color:#292b33;
-  width:28px;height:28px;padding:0;border-radius:8px;
-  font-size:19px;font-weight:700;line-height:1;
+  background:transparent;color:var(--muted);
+  width:26px;height:26px;padding:0;border-radius:7px;
+  font-size:0;line-height:1;
   display:inline-flex;align-items:center;justify-content:center;
+  -webkit-tap-highlight-color:transparent;
+  transition:color .15s,background .15s;
 }
-button.add-plus-btn:hover{background:var(--blue);color:#292b33}
+@media (hover: hover) and (pointer: fine){
+ button.add-plus-btn:hover{color:var(--lilac);background:rgba(255,255,255,.04)}
+}
 
 /* Modale Scheda Statica Profilo: sovrapposta a tutta la dimensione dello schermo */
 .prof-modal-backdrop{
@@ -895,7 +899,7 @@ button.add-plus-btn:hover{background:var(--blue);color:#292b33}
  <div class="section-head">
   <div class="list-title-group">
    <h2>La lista di lettura</h2>
-   <button type="button" class="add-plus-btn" id="toggleAdd" title="Aggiungi libro" aria-label="Aggiungi libro">+</button>
+   <button type="button" class="add-plus-btn" id="toggleAdd" title="Aggiungi libro" aria-label="Aggiungi libro"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
   </div>
   <div class="cal-head-actions">
    <button class="ghost edit-mode-btn" id="toggleEditListBtn" aria-pressed="false" title="Modalità modifica" aria-label="Modalità modifica"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
