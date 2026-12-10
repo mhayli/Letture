@@ -786,6 +786,10 @@ button.add-plus-btn{
   filter: brightness(1.55);
 }
 
+body.vedi .profile-bar, body.vedi .sync-panel, body.vedi #toggleSyncBtn, body.vedi .add-plus-btn, body.vedi .edit-mode-btn {display:none !important}
+body.vedi .book, body.vedi #goal {pointer-events:none}
+input[type=search]{-webkit-appearance:none;appearance:none}
+input[type=search]::-webkit-search-cancel-button{display:none}
 </style>
 </head>
 <body>
@@ -805,6 +809,7 @@ button.add-plus-btn{
 </header>
 
 <section class="sync-panel" id="syncPanel" aria-label="Sincronizzazione GitHub Gist">
+  <button type="button" class="ghost" onclick="downloadLeiJsonSnapshot()">Scarica lei-data.json</button>
  <div class="section-head">
   <h2>Sincronizzazione tra PC e telefono (GitHub Gist)</h2>
   <button class="ghost" id="closeSyncBtn">Chiudi</button>
@@ -1005,6 +1010,14 @@ const currentYear = () => Number(state && state.year) || 2026;
 const defaultState = () => ({year:2026,goal:26,books:[],updatedAt:0});
 
 const STORAGE_KEY = 'reading-companion-v1';
+// Vista in sola lettura (?vedi): usa una memoria temporanea, i tuoi dati non vengono toccati
+const VEDI = new URLSearchParams(location.search).get('vedi');
+const memoria = {};
+const localStorage = VEDI === null ? window.localStorage : {
+ getItem: k => (k in memoria ? memoria[k] : null),
+ setItem: (k, v) => { memoria[k] = String(v); },
+ removeItem: k => { delete memoria[k]; }
+};
 const SYNC_KEY = 'reading-companion-gh-sync';
 const GIST_FILENAME = 'reading-companion-data.json';
 
@@ -1656,7 +1669,7 @@ function render(){
    }
   }
 
-  const pctInput = row.querySelector('input[type="number"]');
+  const pctInput = row.querySelector('input[type="number"], input[inputmode="decimal"]');
   if (pctInput) {
    pctInput.value = b.progress ?? 0;
    pctInput.addEventListener('change', e => {
@@ -2830,8 +2843,43 @@ function checkIncomingShareHash(){
 syncGoalWidth();
 checkIncomingShareHash();
 
+if (VEDI !== null) {
+ document.body.classList.add('vedi');
+ (async () => {
+  try {
+   let testo;
+   if (VEDI) {
+    const r = await fetch(`https://api.github.com/gists/${encodeURIComponent(VEDI)}`, {cache: 'no-store'});
+    const g = await r.json();
+    testo = g.files[GIST_FILENAME].content;
+   } else {
+    testo = await (await fetch(`./lei-data.json?t=${Date.now()}`, {cache: 'no-store'})).text();
+   }
+   const d = JSON.parse(testo);
+   if (!Array.isArray(d.books)) throw new Error('dati non validi');
+   state = {year: d.year || 2026, goal: d.goal || 26, books: d.books, updatedAt: d.updatedAt || 0};
+   render();
+  } catch {
+   alert('Non riesco a caricare la lista. Riprova tra poco.');
+  }
+ })();
+}
+
+// Telefono: prova a evitare il banner password/carte/posizione
+function senzaBanner(){
+ document.querySelectorAll('input:not([readonly])').forEach(i => {
+  if (i.id === 'ghToken') return;
+  if (i.type === 'number') { i.type = 'text'; i.inputMode = 'decimal'; i.type = 'search'; }
+  else if (i.type === 'text') i.type = 'search';
+ });
+}
+if (matchMedia('(pointer:coarse)').matches) {
+ senzaBanner();
+ new MutationObserver(senzaBanner).observe(document.body, {childList: true, subtree: true});
+}
+
 (async () => {
- if (!state.books || !state.books.length) {
+ if (VEDI === null && (!state.books || !state.books.length)) {
   const repoData = await fetchRemoteLeiStatic();
   if (repoData && Array.isArray(repoData.books) && repoData.books.length) {
    state = {
