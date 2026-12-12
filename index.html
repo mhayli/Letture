@@ -392,11 +392,13 @@ button.icon-btn:hover{color:var(--rose);background:rgba(255,255,255,.04)}
 
 .add-drawer{
   display:none;
-  grid-template-columns:minmax(160px,1fr) 78px 135px 135px auto;
+  grid-template-columns:minmax(160px,1fr) 78px 135px 135px;
   gap:14px;align-items:end;
   margin-top:14px;padding-top:14px;border-top:1px solid var(--line);
 }
 .add-drawer.open{display:grid}
+.add-drawer .field:has(#newAuthor){grid-column:1/4}
+.add-drawer .primary{grid-column:4;justify-self:end}
 .list-actions{margin:6px 0 14px}
 
 .active-time{font-size:clamp(12.5px,0.2vw + 12px,13.5px);color:var(--lilac);font-weight:500;margin-top:4px}
@@ -413,7 +415,7 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
 
 .table-header{
   display:grid;
-  grid-template-columns:minmax(175px,1fr) 126px 150px 76px 128px 56px;
+  grid-template-columns:minmax(175px,1fr) 126px 150px 128px 76px 56px;
   gap:12px;align-items:center;
   padding:8px 13px;margin-top:12px;
   border-bottom:1px solid var(--line);
@@ -423,7 +425,7 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
 .book-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
 .book{
   display:grid;
-  grid-template-columns:minmax(175px,1fr) 126px 150px 76px 128px 56px;
+  grid-template-columns:minmax(175px,1fr) 126px 150px 128px 76px 56px;
   gap:12px;align-items:center;
   padding:11px 13px;
   border-radius:11px;
@@ -435,7 +437,7 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
 .book-status-cell{display:contents}
 .book.queued{opacity:.8}
 .book-title{font-weight:550;overflow-wrap:anywhere;cursor:pointer;border-bottom:1px dashed transparent;display:inline-block;transition:color .15s,border-color .15s}
-.book-title:hover{color:var(--blue);border-bottom-color:var(--blue)}
+.book.edit-mode .book-title:hover{color:var(--blue);border-bottom-color:var(--blue)}
 .book-title-input{width:100%;font-weight:550;padding:2px}
 .book-meta{font-size:clamp(12px,0.2vw + 11.5px,13px);color:var(--muted);margin-top:2px}
 .book-progress input{width:4.8ch;min-width:4.8ch;max-width:5.4ch;font-size:13px;padding:4px 3px;text-align:center;font-variant-numeric:tabular-nums}
@@ -544,7 +546,8 @@ button.timer-btn:hover{color:var(--blue);background:rgba(255,255,255,.05)}
  }
  .book-status-cell .status.done{display:none}
  .add-drawer.open{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
- .add-drawer .primary{grid-column:1/-1;justify-self:start}
+ .add-drawer .field:has(#newAuthor){grid-column:1/-1}
+ .add-drawer .primary{grid-column:1/-1;justify-self:end}
 }
 @media(min-width:841px){
  .book.done-view:not(.edit-mode) .book-progress-row{display:contents}
@@ -790,6 +793,55 @@ body.vedi .profile-bar, body.vedi .sync-panel, body.vedi #toggleSyncBtn, body.ve
 body.vedi .book, body.vedi #goal {pointer-events:none}
 input[type=search]{-webkit-appearance:none;appearance:none}
 input[type=search]::-webkit-search-cancel-button{display:none}
+.cal-view-toggle #calTodayBtn{border-right:1px solid var(--line);border-radius:6px 0 0 6px;color:var(--text)}
+.book-author{font-size:12.5px;color:var(--muted);margin-top:1px}
+.cal-author{display:block;font-size:.85em;font-weight:400;opacity:.8}
+/* Lista fuori dalla modifica: niente colonna vuota, colonne centrate */
+@media(min-width:841px){
+ #listBody:not(:has(.edit-mode)) .table-header,
+ #listBody .book:not(.edit-mode){grid-template-columns:minmax(175px,1fr) 130px 130px 140px 90px}
+ #listBody:not(:has(.edit-mode)) .table-header > :nth-child(n+2){text-align:center}
+ #listBody:not(:has(.edit-mode)) .table-header > :nth-child(n+6),
+ #listBody .book:not(.edit-mode) .book-actions{display:none}
+ #listBody .book:not(.edit-mode) .book-dates-row .field > div,
+ #listBody .book:not(.edit-mode) .book-progress-cell,
+ #listBody .book:not(.edit-mode) .book-progress-row{justify-content:center;justify-self:center}
+ #listBody .book:not(.edit-mode) .status-group{align-items:center;text-align:center}
+ #listBody .book:not(.edit-mode) .book-progress-cell{display:flex}
+}
+@media(max-width:840px){
+ #listBody .book:not(.edit-mode){grid-template-columns:minmax(0,1fr) 84px;grid-template-areas:"title title" "dates progress" "status status"}
+ #listBody .book:not(.edit-mode) .book-actions{display:none}
+ #listBody .book:not(.edit-mode) .book-dates-row{display:grid;grid-template-columns:1fr 1fr;text-align:center}
+ #listBody .book:not(.edit-mode) .book-dates-row .field{align-items:center}
+ #listBody .book:not(.edit-mode) .book-dates-row .field > div{justify-content:center}
+ #listBody .book:not(.edit-mode) .book-progress-cell{align-items:center}
+ #listBody .book:not(.edit-mode) .book-progress-cell::before{align-self:center}
+}
+/* Finestre strette e tablet: tutto su una riga */
+@media(min-width:561px) and (max-width:840px){
+ #listBody:not(:has(.edit-mode)) .table-header,
+ #listBody .book:not(.edit-mode){grid-template-columns:minmax(0,1fr) 78px 78px 104px 56px;grid-template-areas:none;gap:8px}
+ #listBody:not(:has(.edit-mode)) .table-header:not([style*="none"]){display:grid !important}
+ #listBody .book:not(.edit-mode) > *{grid-area:auto}
+ #listBody .book:not(.edit-mode) .book-dates-row{display:contents !important}
+ #listBody .book:not(.edit-mode) .book-dates-row .field::before,
+ #listBody .book:not(.edit-mode) .book-progress-cell::before{display:none !important}
+ #listBody .book:not(.edit-mode) .status-group{flex-direction:column;justify-content:center;gap:2px}
+}
+/* Telefono: titolo sopra, il resto su un'unica riga */
+@media(max-width:560px){
+ #listBody .book:not(.edit-mode){grid-template-columns:72px 72px minmax(0,1fr) 40px;grid-template-areas:none;gap:6px 4px}
+ #listBody .book:not(.edit-mode) > *{grid-area:auto}
+ #listBody .book:not(.edit-mode) .book-title-wrap{grid-column:1/-1}
+ #listBody .book:not(.edit-mode) .book-dates-row{display:contents !important}
+ #listBody .book:not(.edit-mode) .status-group{flex-direction:column;justify-content:center;gap:1px;font-size:12px}
+ #listBody .book:not(.edit-mode) .book-status-cell{padding-top:0;align-self:center}
+}
+@media(min-width:561px) and (max-width:840px){
+ #listBody:not(:has(.edit-mode)) .table-header{padding-left:14px;padding-right:14px}
+ #listBody:not(:has(.edit-mode)) .table-header > :nth-child(n+2){text-align:center;white-space:nowrap;font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -897,8 +949,8 @@ input[type=search]::-webkit-search-cancel-button{display:none}
     <button class="ghost" id="calPrevBtn" title="Mese precedente" aria-label="Mese precedente">‹</button>
     <span class="cal-month-title" id="calMonthLabel"></span>
     <button class="ghost" id="calNextBtn" title="Mese successivo" aria-label="Mese successivo">›</button>
-    <button class="ghost" id="calTodayBtn">Oggi</button>
     <div class="cal-view-toggle" role="group" aria-label="Vista calendario">
+     <button type="button" id="calTodayBtn">Oggi</button>
      <button type="button" id="calViewCompactBtn">Compatta</button>
      <button type="button" id="calViewMonthBtn">Mese</button>
      <button type="button" id="calViewWeekBtn">Settimana</button>
@@ -940,6 +992,7 @@ input[type=search]::-webkit-search-cancel-button{display:none}
   <div class="field" style="min-width:68px"><label for="newSecPerPage">sec/pag</label><input id="newSecPerPage" type="number" min="1" max="600" value="19" autocomplete="off"></div>
   <div class="field"><label for="newStart">Inizio</label><div class="date-inline"><input id="newStart" type="date"></div></div>
   <div class="field"><label for="newEnd">Fine (opzionale)</label><div class="date-inline"><input id="newEnd" type="date"><button type="button" class="cal-pick-wrap" id="addPickDates" title="Scegli inizio e fine" aria-label="Scegli inizio e fine"></button></div></div>
+  <div class="field"><label for="newAuthor">Autore</label><input id="newAuthor" type="text" placeholder="Chi l’ha scritto?" autocomplete="off"></div>
   <button class="primary" id="addBook">Salva</button>
  </div>
 
@@ -947,8 +1000,8 @@ input[type=search]::-webkit-search-cancel-button{display:none}
   <div>Titolo libro</div>
   <div>Inizio</div>
   <div>Fine</div>
-  <div>% lettura</div>
   <div>Stato</div>
+  <div>% lettura</div>
   <div></div>
  </div>
 
@@ -1265,6 +1318,37 @@ if (importLeiInput) {
  });
 }
 
+function setupAuthor(el, b){
+ el.textContent = b.author || (listEditMode ? '+ autore' : '');
+ if (!listEditMode) return;
+ el.title = 'Clicca per modificare l’autore';
+ el.addEventListener('click', () => {
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'book-title-input';
+  input.placeholder = 'Autore';
+  input.value = b.author || '';
+  input.autocomplete = 'off';
+  el.replaceWith(input);
+  input.focus();
+  let fatto = false;
+  const salva = () => { if (fatto) return; fatto = true; b.author = input.value.trim(); save(); };
+  input.addEventListener('blur', salva);
+  input.addEventListener('keydown', e => {
+   if (e.key === 'Enter') { e.preventDefault(); salva(); }
+   if (e.key === 'Escape') { fatto = true; render(); }
+  });
+ });
+}
+
+// "Fëdor Dostoevskij" -> "F. Dostoevskij"
+function autorePuntato(nome){
+ const p = (nome || '').trim().split(/\s+/);
+ let i = p.length - 1;
+ while (i > 1 && /^(de|di|del|della|da|van|von|le|la)$/i.test(p[i-1])) i--;
+ return p.map((x, n) => (n < i ? x[0] + '.' : x)).join(' ');
+}
+
 function render(){
  const yr = new Date().getFullYear();
  $('badgeYearLabel').textContent = yr;
@@ -1410,7 +1494,7 @@ function render(){
   host.innerHTML = '<div class="empty">La tua lista è ancora vuota. Aggiungi il primo libro.</div>';
   return;
  }
- headerEl.style.display = window.innerWidth > 840 ? 'grid' : 'none';
+ headerEl.style.display = window.innerWidth > 560 ? 'grid' : 'none';
 
  const indexed = state.books.map((b, idx) => ({
   b,
@@ -1504,6 +1588,7 @@ function render(){
      <div class="book-title" ${listEditMode ? 'title="Clicca per modificare il titolo"' : 'style="cursor:default"'}></div>
      ${timerBtnHTML}
     </div>
+    <div class="book-author"></div>
     ${metaText ? `<div class="book-meta">${metaText}</div>` : ''}
    </div>
    <div class="book-dates-row">
@@ -1518,8 +1603,8 @@ function render(){
      </div>
     </div>
    </div>
-   <div class="book-progress-cell">${progressCell}</div>
    <div class="book-status-cell"><div class="status-group">${statusCell}</div></div>
+   <div class="book-progress-cell">${progressCell}</div>
    <div class="book-actions">
     ${reorderControls}
     ${deleteBtnHTML}
@@ -1529,6 +1614,7 @@ function render(){
   const titleLine = row.querySelector('.title-line');
   const titleEl = row.querySelector('.book-title');
   titleEl.textContent = b.title;
+  setupAuthor(row.querySelector('.book-author'), b);
 
   if (listEditMode) {
    titleEl.addEventListener('click', () => {
@@ -1771,6 +1857,7 @@ $('addBook').addEventListener('click', () => {
  const endVal = addEndIsAuto ? '' : rawEndVal;
  state.books.push({
   title,
+  author: $('newAuthor').value.trim(),
   secPerPage,
   start: startVal,
   end: endVal,
@@ -1781,6 +1868,7 @@ $('addBook').addEventListener('click', () => {
  });
  addEndIsAuto = false;
  $('newTitle').value = '';
+ $('newAuthor').value = '';
  $('newSecPerPage').value = 19;
  setAddDateISO($('newStart'), '');
  setAddDateISO($('newEnd'), '');
@@ -1788,6 +1876,7 @@ $('addBook').addEventListener('click', () => {
  save();
 });
 
+$('newAuthor').addEventListener('keydown', e => { if (e.key === 'Enter') $('addBook').click(); });
 $('newTitle').addEventListener('keydown', e => { if (e.key === 'Enter') $('addBook').click(); });
 
 // Controlli pannello Sync GitHub
@@ -1903,7 +1992,8 @@ function computePlannedStarts(today, remainingGoalBooks, completedCount, goalCou
    : `⚑ Inizio libro #${bookNumber}`;
   planned.push({
    date: startDate,
-   label
+   label,
+   author: autorePuntato(queuedBook?.author)
   });
  }
  return planned;
@@ -1961,11 +2051,11 @@ function renderCalendar(today, remainingGoalBooks, windowDaysPerBook, activeItem
    const e = b.end || (b.done ? s : '');
    if (b.done) {
     if (s && e && iso >= s && iso <= e) {
-     events.push({cls:'done', text: `✓ ${b.title}`});
+     events.push({cls:'done', text: `✓ ${b.title}`, author: autorePuntato(b.author)});
     } else if (s && !e && iso === s) {
-     events.push({cls:'done', text: `✓ ${b.title}`});
+     events.push({cls:'done', text: `✓ ${b.title}`, author: autorePuntato(b.author)});
     } else if (!s && e && iso === e) {
-     events.push({cls:'done', text: `✓ ${b.title}`});
+     events.push({cls:'done', text: `✓ ${b.title}`, author: autorePuntato(b.author)});
     }
    } else if (b.started) {
     const activeMatch = activeItems.find(x => x.b === b);
@@ -1975,6 +2065,7 @@ function renderCalendar(today, remainingGoalBooks, windowDaysPerBook, activeItem
      events.push({
       cls: 'reading',
       text: `▶ ${b.title}`,
+      author: autorePuntato(b.author),
       pct: `${fmt(dayTargetPct)}%`
      });
     }
@@ -1983,7 +2074,7 @@ function renderCalendar(today, remainingGoalBooks, windowDaysPerBook, activeItem
 
   const dayTargets = plannedByDate.get(iso) || [];
   dayTargets.forEach(pt => {
-   events.push({cls:'target', text: pt.label});
+   events.push({cls:'target', text: pt.label, author: pt.author});
   });
 
   calEventsByDate.set(iso, events);
@@ -2001,6 +2092,7 @@ function renderCalendar(today, remainingGoalBooks, windowDaysPerBook, activeItem
     const evEl = document.createElement('div');
     evEl.className = `cal-ev ${ev.cls}`;
     evEl.textContent = ev.pct ? `${ev.text} (${ev.pct})` : ev.text;
+    addAutore(evEl, ev);
     evWrap.appendChild(evEl);
    });
    if (!events.length) {
@@ -2049,6 +2141,7 @@ function renderCalendar(today, remainingGoalBooks, windowDaysPerBook, activeItem
     evEl.appendChild(pctEl);
    }
    evEl.title = ev.pct ? `${ev.text} (${ev.pct})` : ev.text;
+   addAutore(evEl, ev);
    dayEl.appendChild(evEl);
   });
   if (events.length > maxVisible) {
@@ -2070,6 +2163,14 @@ function renderCalendar(today, remainingGoalBooks, windowDaysPerBook, activeItem
  } else if (detailEl) {
   detailEl.hidden = true;
  }
+}
+
+function addAutore(el, ev){
+ if (!ev.author) return;
+ const a = document.createElement('span');
+ a.className = 'cal-author';
+ a.textContent = ev.author;
+ el.appendChild(a);
 }
 
 function showCalDetail(iso){
@@ -2103,6 +2204,7 @@ function showCalDetail(iso){
   const evEl = document.createElement('div');
   evEl.className = `cal-ev ${ev.cls}`;
   evEl.textContent = ev.pct ? `${ev.text} (${ev.pct})` : ev.text;
+  addAutore(evEl, ev);
   detailEl.appendChild(evEl);
  });
 }
@@ -2178,6 +2280,7 @@ $('calTodayBtn').addEventListener('click', () => {
  const now = new Date();
  calCursor = new Date(now.getFullYear(), now.getMonth(), 1);
  calWeekStart = mondayOf(now);
+ calSelectedISO = toLocalISO(now);
  render();
 });
 $('calViewCompactBtn').addEventListener('click', () => setCalView('compact'));
