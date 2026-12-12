@@ -1384,21 +1384,19 @@ function render(){
 
  const expectedByNow = (daysElapsedYear / totalDays) * goal;
  const diffBooks = completed - expectedByNow;
- const roundedDiff = Math.round(Math.abs(diffBooks));
+ const interi = Math.floor(Math.abs(diffBooks)); // come Goodreads: si tronca, non si arrotonda
  const paceEl = $('paceStatus');
  paceEl.className = 'pace-pill';
 
  if (completed >= goal) {
   paceEl.classList.add('ahead');
   paceEl.textContent = 'Obiettivo raggiunto';
- } else if (diffBooks <= -0.6) {
+ } else if (diffBooks < 0 && interi >= 1) {
   paceEl.classList.add('behind');
-  const n = Math.max(1, roundedDiff);
-  paceEl.textContent = `${n} ${n === 1 ? 'libro' : 'libri'} in ritardo`;
- } else if (diffBooks >= 0.6) {
+  paceEl.textContent = `${interi} ${interi === 1 ? 'libro' : 'libri'} in ritardo`;
+ } else if (diffBooks > 0 && interi >= 1) {
   paceEl.classList.add('ahead');
-  const n = Math.max(1, roundedDiff);
-  paceEl.textContent = `${n} ${n === 1 ? 'libro' : 'libri'} avanti`;
+  paceEl.textContent = `${interi} ${interi === 1 ? 'libro' : 'libri'} avanti`;
  } else {
   paceEl.textContent = 'In linea';
  }
